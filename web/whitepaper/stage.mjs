@@ -15,6 +15,7 @@ import {
   statSync,
 } from "node:fs";
 import { resolve, dirname } from "node:path";
+import { robotsTxt } from "../scripts/seo.mjs";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 
@@ -43,7 +44,7 @@ writeFileSync(
 `,
 );
 // The canonical URL goes in a header, not the page, so the file stays byte-for-byte the IPFS copy.
-writeFileSync(resolve(out, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://whitepaper.imdusd.com/sitemap.xml\n");
+writeFileSync(resolve(out, "robots.txt"), robotsTxt("https://whitepaper.imdusd.com"));
 writeFileSync(
   resolve(out, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://whitepaper.imdusd.com/</loc></url>\n</urlset>\n`,
