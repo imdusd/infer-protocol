@@ -195,7 +195,9 @@ Base it deploys with no markets, each one added later through the timelock; Ethe
 ## Three chains, one dollar
 
 imdUSD moves between chains over LayerZero through our own bridge: burned on one side, minted on the other. Every chain
-connects to Ethereum only.
+connects to Ethereum only: each route we open is one more path a forged message could mint through, so we keep them few.
+Between Base and Robinhood Chain the site routes through Across instead: imdUSD to USDC through Base's stable module,
+Across to USDG, and USDG to imdUSD through Robinhood Chain's module.
 
 ![Three chains, one dollar](figures/three-chains.svg)
 

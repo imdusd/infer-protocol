@@ -29,9 +29,9 @@
 <path d="M466,150 C453.0,150 453.0,236 440,236" class="s-good" stroke-width="1.6" fill="none" stroke-linecap="round"/>
 <circle cx="466.0" cy="150.0" r="3" class="f-good"/>
 <circle cx="440.0" cy="236.0" r="3" class="f-good"/>
-<path d="M214,96 C300,58 380,58 466,96" class="s-rule" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
-<rect x="283.8" y="58.0" width="112.5" height="20.0" rx="10" class="f-surface s-rule" stroke-width="1"/>
-<text x="340.0" y="71.6" font-size="10.5" class="ff-mono f-muted" text-anchor="middle">no direct route</text>
+<path d="M214,96 C300,58 380,58 466,96" class="s-muted" stroke-width="1.2" fill="none" stroke-dasharray="3 4"/>
+<rect x="258.6" y="58.0" width="162.9" height="20.0" rx="10" class="f-surface s-rule" stroke-width="1"/>
+<text x="340.0" y="71.6" font-size="10.5" class="ff-mono f-muted" text-anchor="middle">via Across: USDC ↔ USDG</text>
 <line x1="24.0" y1="330.0" x2="224.0" y2="330.0" class="s-rule" stroke-width="1"/>
 <text x="24.0" y="362.0" font-size="24" class="ff-serif f-text" text-anchor="start" font-weight="600">2,500</text>
 <text x="24.0" y="384.0" font-size="11" class="ff-mono f-muted" text-anchor="start">imdUSD a day per route</text>
