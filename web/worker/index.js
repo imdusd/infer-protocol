@@ -1,6 +1,7 @@
 // imdusd.com's Worker. Cloudflare serves every file straight from its cache without invoking it, except /rpc
 // /swap/* and /api/v1/* (run_worker_first in wrangler.jsonc): the terminal's own Ethereum RPC (worker/rpc.js), cached per block,
-// keyed upstreams, an allowlist of the deployment's contracts, plus the event logs its loan book reads.
+// keyed upstreams, an allowlist of the deployment's contracts, plus the event logs its loan book reads. The home page
+// and the docs run it too, only so a request asking for text/markdown gets Markdown (worker/markdown.js).
 //
 // The redirects below are now the zone's "Always Use HTTPS" setting and a www -> imdusd.com Redirect Rule, so
 // they never run for pages. Kept as the fallback if those are ever switched off: set run_worker_first back to
@@ -8,6 +9,7 @@
 import { handleRpc } from "./rpc.js";
 import { handleSwap } from "./swap.js";
 import { handleHistoryApi } from "./history-api.js";
+import { markdownResponse, varyOnAccept } from "./markdown.js";
 
 const HOST = "imdusd.com";
 export default {
@@ -25,6 +27,10 @@ export default {
     if (url.pathname.startsWith("/api/v1/")) return handleHistoryApi(request, env);
     // Only a build that ships rpc-allow.json (the launch build, with the terminal) serves it; otherwise 404.
     if (url.pathname === "/rpc") return handleRpc(request, env, { waitUntil: ctx?.waitUntil?.bind(ctx) }, { logs: true, pages: "the imdUSD terminal" });
-    return env.ASSETS.fetch(request);
+    // Pages as Markdown for agents that ask for it (worker/markdown.js); the home page and the docs index
+    // answer with llms.txt, which describes them both.
+    const markdown = await markdownResponse(request, env, { homes: { "/": "/llms.txt", "/docs/": "/llms.txt" } });
+    if (markdown) return markdown;
+    return varyOnAccept(await env.ASSETS.fetch(request));
   },
 };

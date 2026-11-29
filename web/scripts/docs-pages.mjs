@@ -509,20 +509,26 @@ function writeLlms({ outDir, pages, site, redact }) {
     `- [Whitepaper](https://whitepaper.imdusd.com): the design and its reasoning\n` +
     `- [Source](${REPO.replace(/\/blob\/main\/$/, "")}): the contracts, with every docs page's sources cited\n` +
     `- [INFER](https://infer.imdusd.com/llms.txt): the protocol's token, its contracts and how to use them\n`;
+  // One page as Markdown, links absolute, with the source files it was written from.
+  const pageMd = (p) => {
+    const sources = [...new Set((p.meta.sources ?? []).map((x) => x.replace(/:.*$/, "")))];
+    return (
+      absolute(p, body(p)).replace(/\n{3,}/g, "\n\n").trim() +
+      (sources.length ? `\n\nSources: ${sources.map((x) => `${REPO}${x}`).join(", ")}` : "") +
+      "\n"
+    );
+  };
   const full =
     `<!-- ${site}/docs as Markdown, generated at build. A value written — is set at mainnet launch. -->\n\n` +
     LLMS_SUMMARY +
-    shown
-      .map((p) => {
-        const sources = [...new Set((p.meta.sources ?? []).map((x) => x.replace(/:.*$/, "")))];
-        return (
-          `\n---\n\n<!-- ${url(p)} -->\n\n` +
-          absolute(p, body(p)).replace(/\n{3,}/g, "\n\n").trim() +
-          (sources.length ? `\n\nSources: ${sources.map((x) => `${REPO}${x}`).join(", ")}` : "") +
-          "\n"
-        );
-      })
-      .join("");
+    shown.map((p) => `\n---\n\n<!-- ${url(p)} -->\n\n` + pageMd(p)).join("");
+  // Each page's Markdown beside its HTML (<page>/index.md), which the Worker serves to a request that asks for
+  // text/markdown (worker/markdown.js).
+  for (const p of shown) {
+    const md = pageMd(p);
+    if (redact && TERMINAL_RE.test(md)) throw Error(`${p.file}: Markdown mentions what the public site redacts`);
+    writeFileSync(resolve(outDir, p.dir, "index.md"), md);
+  }
   for (const [name, text] of [["llms.txt", index], ["llms-full.txt", full]]) {
     if (redact && TERMINAL_RE.test(text)) throw Error(`${name} mentions what the public site redacts`);
     writeFileSync(resolve(outDir, name), text);

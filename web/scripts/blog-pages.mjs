@@ -317,6 +317,16 @@ export function renderBlog({ outDir, contentDir, site = BLOG_SITE }) {
     );
   }
 
+  // Each post as Markdown beside its HTML (<slug>/index.md), served by the Worker to a request that asks for
+  // text/markdown (worker/markdown.js).
+  for (const p of posts) {
+    const dates = `Published ${longDate(p.meta.date)}` + (p.meta.updated ? `, updated ${longDate(p.meta.updated)}` : "") + (p.meta.living ? ". A living document" : "");
+    writeFileSync(
+      resolve(outDir, p.slug, "index.md"),
+      `# ${p.meta.title}\n\n${dates}. By ${p.meta.author}. ${site}/${p.slug}/\n\n> ${p.meta.summary}\n\n${p.body.trim()}\n`,
+    );
+  }
+
   const entries = posts
     .map(
       (p) =>

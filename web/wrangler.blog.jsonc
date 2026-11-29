@@ -3,13 +3,14 @@
 {
   "name": "blog-imdusd",
   "compatibility_date": "2026-10-01",
-  // The same tiny Worker as infer.imdusd.com (http -> https, then the assets). With run_worker_first false it never
-  // runs for a page: every file is served straight from Cloudflare's cache, with no request cap.
+  // The same tiny Worker as infer.imdusd.com (http -> https, then the assets). It runs for pages only (paths with no
+  // dot), so a request asking for text/markdown gets the post's index.md (worker/markdown.js); every file (CSS, JS,
+  // images, feed.xml, llms.txt) is served straight from Cloudflare's cache, with no request cap.
   "main": "worker/infer.js",
   "assets": {
     "directory": "../dist-blog",
     "binding": "ASSETS",
-    "run_worker_first": false,
+    "run_worker_first": ["/*", "!/*.*"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },

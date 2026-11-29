@@ -97,7 +97,9 @@ async function inventory(dir, prefix = "") {
   return files;
 }
 const assets = await inventory(`${out}`);
-if (assets.length > 128) throw Error("Too many assets");
+// A sanity bound on the export, not a protocol limit. Raised from 128 when every docs page gained an index.md
+// (its Markdown for agents, worker/markdown.js); a docs page now adds two files.
+if (assets.length > 192) throw Error("Too many assets");
 const manifest = { ...base, assets };
 if (process.argv.includes("--check")) {
   if (
