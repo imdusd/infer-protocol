@@ -88,7 +88,7 @@ test("a figure is inlined as a <figure> with its caption, outside any <p>; a fig
   mkdirSync(join(blog, "fig-post", "figures"), { recursive: true });
   mkdirSync(join(dir, "public"));
   copyFileSync(new URL("../public/favicon.svg", import.meta.url), join(dir, "public", "favicon.svg"));
-  const good = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" class="f-good"/></svg>`;
+  const good = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><linearGradient id="g-a"><stop offset="0" class="sc-good"/></linearGradient></defs><rect x="1" y="1" width="8" height="8" fill="url(#g-a)" class="f-good"/></svg>`;
   writeFileSync(join(blog, "fig-post", "figures", "box.svg"), good);
   writeFileSync(join(blog, "fig-post.md"), `---\ntitle: "F"\ndate: 2026-11-29\nsummary: "S"\n---\nText.\n\n![A box & more](figures/box.svg)\n`);
   writeFileSync(join(out, "index.html"), `<html><head><title>x</title><meta name="description" content="" /></head><body><!--BLOG-BODY--></body></html>`);
@@ -105,6 +105,7 @@ test("a figure is inlined as a <figure> with its caption, outside any <p>; a fig
     `<svg><a href="https://x"><rect/></a></svg>`,
     `<svg><use xlink:href="#a"/></svg>`,
     `<svg><rect fill="url(https://x/a)"/></svg>`,
+    `<svg><rect fill="url(#a) url(https://x)"/></svg>`,
     `<svg><foreignObject/></svg>`,
     `<svg><style>rect{}</style></svg>`,
     `<!DOCTYPE svg><svg></svg>`,

@@ -5823,7 +5823,7 @@ dialog.links-qr :focus-visible {
 .post-figure svg {
   display: block;
   width: 100%;
-  min-width: 520px;
+  min-width: 600px;
   height: auto;
   max-width: 760px;
   font-family: inherit;
@@ -5834,23 +5834,25 @@ dialog.links-qr :focus-visible {
   color: var(--muted);
   font-size: 12px;
 }
+.post-figure .ff-serif { font-family: var(--serif); }
+.post-figure .ff-mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
 .post-figure .f-text { fill: var(--text); }
 .post-figure .f-muted { fill: var(--muted); }
 .post-figure .f-surface { fill: var(--surface); }
 .post-figure .f-raised { fill: var(--raised); }
+.post-figure .f-bg { fill: var(--bg); }
+.post-figure .f-rule { fill: var(--rule); }
 .post-figure .f-good { fill: var(--healthy); }
 .post-figure .f-warn { fill: var(--caution); }
 .post-figure .f-bad { fill: var(--danger); }
-.post-figure .f-none { fill: none; }
 .post-figure .s-text { stroke: var(--text); }
 .post-figure .s-muted { stroke: var(--muted); }
 .post-figure .s-rule { stroke: var(--rule); }
 .post-figure .s-good { stroke: var(--healthy); }
 .post-figure .s-warn { stroke: var(--caution); }
 .post-figure .s-bad { stroke: var(--danger); }
-.post-figure .t-b { font-weight: 700; }
-.post-figure .t-s { font-size: 11px; }
-.post-figure .t-l { font-size: 15px; }
+.post-figure .s-surface { stroke: var(--surface); }
+.post-figure .sc-good { stop-color: var(--healthy); }
 .post-body > .table-wrap {
   max-width: none;
 }

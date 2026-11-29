@@ -1,51 +1,206 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" width="560" height="420" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">
-<line x1="70.0" y1="30.0" x2="70.0" y2="380.0" class="s-muted" stroke-width="1.2"/>
-<line x1="66.0" y1="30.0" x2="550.0" y2="30.0" class="s-rule" stroke-width="0.6"/>
-<text x="62.0" y="34.0" class="f-muted t-s" text-anchor="end">$1.02</text>
-<line x1="66.0" y1="73.8" x2="550.0" y2="73.8" class="s-rule" stroke-width="0.6"/>
-<text x="62.0" y="77.8" class="f-muted t-s" text-anchor="end">$1.01</text>
-<line x1="66.0" y1="117.5" x2="550.0" y2="117.5" class="s-rule" stroke-width="0.6"/>
-<text x="62.0" y="121.5" class="f-muted t-s" text-anchor="end">$1.00</text>
-<line x1="66.0" y1="161.2" x2="550.0" y2="161.2" class="s-rule" stroke-width="0.6"/>
-<text x="62.0" y="165.2" class="f-muted t-s" text-anchor="end">$0.99</text>
-<line x1="66.0" y1="205.0" x2="550.0" y2="205.0" class="s-rule" stroke-width="0.6"/>
-<text x="62.0" y="209.0" class="f-muted t-s" text-anchor="end">$0.98</text>
-<line x1="66.0" y1="248.8" x2="550.0" y2="248.8" class="s-rule" stroke-width="0.6"/>
-<text x="62.0" y="252.8" class="f-muted t-s" text-anchor="end">$0.97</text>
-<line x1="66.0" y1="292.5" x2="550.0" y2="292.5" class="s-rule" stroke-width="0.6"/>
-<text x="62.0" y="296.5" class="f-muted t-s" text-anchor="end">$0.96</text>
-<line x1="66.0" y1="336.2" x2="550.0" y2="336.2" class="s-rule" stroke-width="0.6"/>
-<text x="62.0" y="340.2" class="f-muted t-s" text-anchor="end">$0.95</text>
-<line x1="66.0" y1="380.0" x2="550.0" y2="380.0" class="s-rule" stroke-width="0.6"/>
-<text x="62.0" y="384.0" class="f-muted t-s" text-anchor="end">$0.94</text>
-<text x="158.0" y="18.0" class="f-text t-b" font-size="13" text-anchor="middle">Stable module</text>
-<text x="314.0" y="18.0" class="f-text t-b" font-size="13" text-anchor="middle">Toll hook</text>
-<text x="470.0" y="18.0" class="f-text t-b" font-size="13" text-anchor="middle">Redemption</text>
-<rect x="84.0" y="111.4" width="148.0" height="3.5" rx="2" class="f-good s-good" stroke-width="1.2"/>
-<text x="158.0" y="105.4" class="f-text t-s" text-anchor="middle">get imdUSD: $1.001</text>
-<rect x="84.0" y="121.9" width="148.0" height="17.5" rx="2" class="f-good s-good" stroke-width="1.2"/>
-<text x="158.0" y="153.4" class="f-text t-s" text-anchor="middle">exit: $0.995-0.999</text>
-<text x="88.0" y="226.9" class="f-muted t-s" text-anchor="start">1:1 both ways</text>
-<text x="88.0" y="242.8" class="f-muted t-s" text-anchor="start">while reserves last;</text>
-<text x="88.0" y="258.8" class="f-muted t-s" text-anchor="start">the exit fee rises</text>
-<text x="88.0" y="274.7" class="f-muted t-s" text-anchor="start">as they fall</text>
-<rect x="240.0" y="106.6" width="148.0" height="21.9" rx="2" class="f-good s-good" stroke-width="1.2"/>
-<text x="314.0" y="116.2" class="f-surface t-s" text-anchor="middle">within 0.25%</text>
-<rect x="240.0" y="73.8" width="148.0" height="32.8" rx="2" class="f-raised s-warn" stroke-width="1.2"/>
-<text x="314.0" y="92.1" class="f-text t-s" text-anchor="middle">away: to 1.5%</text>
-<rect x="240.0" y="128.4" width="148.0" height="32.8" rx="2" class="f-raised s-warn" stroke-width="1.2"/>
-<text x="314.0" y="147.3" class="f-text t-s" text-anchor="middle">away: to 1.5%</text>
-<rect x="240.0" y="161.2" width="148.0" height="65.6" rx="2" class="f-warn s-warn" stroke-width="1.2"/>
-<text x="314.0" y="176.6" class="f-surface t-s" text-anchor="middle">below $0.99:</text>
-<text x="314.0" y="200.6" class="f-surface t-s" text-anchor="middle">5% rising to 20%</text>
-<text x="244.0" y="283.8" class="f-muted t-s" text-anchor="start">toward $1: no toll</text>
-<text x="244.0" y="299.7" class="f-muted t-s" text-anchor="start">within 0.25%: only</text>
-<text x="244.0" y="315.6" class="f-muted t-s" text-anchor="start">the 0.01% pool fee</text>
-<rect x="396.0" y="139.4" width="148.0" height="196.9" rx="2" class="f-raised s-text" stroke-width="1.2"/>
-<text x="404.0" y="170.0" class="f-text t-s" text-anchor="start">$1 of ETH, BTC</text>
-<text x="404.0" y="185.9" class="f-text t-s" text-anchor="start">or stables from</text>
-<text x="404.0" y="201.9" class="f-text t-s" text-anchor="start">the lowest-rate</text>
-<text x="404.0" y="217.8" class="f-text t-s" text-anchor="start">loans, less a</text>
-<text x="404.0" y="233.8" class="f-text t-s" text-anchor="start">fee: 0.5% up</text>
-<text x="404.0" y="249.8" class="f-text t-s" text-anchor="start">to at most 5%</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400">
+<rect x="0.5" y="0.5" width="679.0" height="399.0" rx="14" class="f-raised s-rule" stroke-width="1"/>
+<text x="24.0" y="34.0" font-size="10" class="ff-mono f-muted" text-anchor="start" letter-spacing="1.4">FIG. 03</text>
+<text x="92.0" y="34.0" font-size="17" class="ff-serif f-text" text-anchor="start" font-weight="600">Three layers hold $1</text>
+<line x1="24.0" y1="50.0" x2="656.0" y2="50.0" class="s-rule" stroke-width="1"/>
+<rect x="164.0" y="70.0" width="494.0" height="52.0" rx="8" class="f-surface s-rule" stroke-width="1"/>
+<text x="24.0" y="94.0" font-size="13.5" class="ff-serif f-text" text-anchor="start" font-weight="600">1 · Stable module</text>
+<text x="24.0" y="111.0" font-size="10.5" class="ff-mono f-muted" text-anchor="start">1:1, any size</text>
+<rect x="164.0" y="150.0" width="494.0" height="52.0" rx="8" class="f-surface s-rule" stroke-width="1"/>
+<text x="24.0" y="174.0" font-size="13.5" class="ff-serif f-text" text-anchor="start" font-weight="600">2 · Toll hook</text>
+<text x="24.0" y="191.0" font-size="10.5" class="ff-mono f-muted" text-anchor="start">on the pool</text>
+<rect x="164.0" y="230.0" width="494.0" height="52.0" rx="8" class="f-surface s-rule" stroke-width="1"/>
+<text x="24.0" y="254.0" font-size="13.5" class="ff-serif f-text" text-anchor="start" font-weight="600">3 · Redemption</text>
+<text x="24.0" y="271.0" font-size="10.5" class="ff-mono f-muted" text-anchor="start">blue-chip floor</text>
+<rect x="501.4" y="84.0" width="24.1" height="24.0" rx="4" class="f-good" stroke-width="1"/>
+<text x="493.4" y="100.0" font-size="10.5" class="ff-mono f-text" text-anchor="end">exit $0.995-0.999</text>
+<circle cx="537.5" cy="96.0" r="5" class="f-good"/>
+<text x="547.5" y="100.0" font-size="10.5" class="ff-mono f-text" text-anchor="start">mint $1.001</text>
+<rect x="170.00" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="173.01" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="176.03" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="179.04" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="182.05" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="185.06" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="188.07" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="191.09" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="194.10" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="197.11" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="200.12" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="203.14" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="206.15" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="209.16" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="212.18" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="215.19" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="218.20" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="221.21" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="224.22" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="227.24" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="230.25" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="233.26" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="236.28" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="239.29" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="242.30" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="245.31" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="248.32" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="251.34" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="254.35" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="257.36" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="260.38" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="263.39" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="266.40" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="269.41" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="272.43" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="275.44" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="278.45" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="281.46" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="284.48" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="287.49" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="290.50" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="293.51" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="296.52" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="299.54" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="302.55" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="305.56" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="308.57" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="311.59" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="314.60" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="317.61" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="320.62" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="323.64" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="326.65" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="329.66" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="332.68" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="335.69" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="338.70" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="341.71" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="344.73" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="347.74" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="350.75" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="353.76" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="356.77" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="359.79" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="362.80" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="365.81" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="368.82" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="371.84" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="374.85" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="377.86" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="380.88" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="383.89" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="386.90" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="389.91" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="392.93" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="395.94" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="398.95" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="401.96" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="404.98" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="407.99" y="164" width="3.41" height="24" class="f-warn" fill-opacity="1.000"/>
+<rect x="411.00" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.990"/>
+<rect x="414.01" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.971"/>
+<rect x="417.02" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.950"/>
+<rect x="420.04" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.930"/>
+<rect x="423.05" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.909"/>
+<rect x="426.06" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.888"/>
+<rect x="429.07" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.866"/>
+<rect x="432.09" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.844"/>
+<rect x="435.10" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.821"/>
+<rect x="438.11" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.798"/>
+<rect x="441.12" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.774"/>
+<rect x="444.14" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.749"/>
+<rect x="447.15" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.724"/>
+<rect x="450.16" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.698"/>
+<rect x="453.18" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.671"/>
+<rect x="456.19" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.642"/>
+<rect x="459.20" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.613"/>
+<rect x="462.21" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.582"/>
+<rect x="465.23" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.550"/>
+<rect x="468.24" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.516"/>
+<rect x="471.25" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.282"/>
+<rect x="474.26" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.273"/>
+<rect x="477.27" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.265"/>
+<rect x="480.29" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.255"/>
+<rect x="483.30" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.246"/>
+<rect x="486.31" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.236"/>
+<rect x="489.32" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.225"/>
+<rect x="492.34" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.214"/>
+<rect x="495.35" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.203"/>
+<rect x="498.36" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.190"/>
+<rect x="501.38" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.177"/>
+<rect x="504.39" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.162"/>
+<rect x="507.40" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.144"/>
+<rect x="510.41" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.124"/>
+<rect x="513.42" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.095"/>
+<rect x="516.44" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.074"/>
+<rect x="519.45" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.074"/>
+<rect x="522.46" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.074"/>
+<rect x="525.48" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.074"/>
+<rect x="528.49" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.074"/>
+<rect x="531.50" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.074"/>
+<rect x="534.51" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.074"/>
+<rect x="537.52" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.074"/>
+<rect x="540.54" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.074"/>
+<rect x="543.55" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.074"/>
+<rect x="546.56" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.095"/>
+<rect x="549.58" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.124"/>
+<rect x="552.59" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.144"/>
+<rect x="555.60" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.162"/>
+<rect x="558.61" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.177"/>
+<rect x="561.62" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.190"/>
+<rect x="564.64" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.203"/>
+<rect x="567.65" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.214"/>
+<rect x="570.66" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.225"/>
+<rect x="573.68" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.236"/>
+<rect x="576.69" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.246"/>
+<rect x="579.70" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.255"/>
+<rect x="582.71" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.265"/>
+<rect x="585.72" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.273"/>
+<rect x="588.74" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.282"/>
+<rect x="591.75" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="594.76" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="597.78" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="600.79" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="603.80" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="606.81" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="609.82" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="612.84" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="615.85" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="618.86" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="621.88" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="624.89" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="627.90" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="630.91" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="633.92" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="636.94" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="639.95" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="642.96" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="645.98" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<rect x="648.99" y="164" width="3.41" height="24" class="f-warn" fill-opacity="0.286"/>
+<text x="522.5" y="160.0" font-size="10" class="ff-mono f-muted" text-anchor="end">0.01%</text>
+<text x="615.9" y="160.0" font-size="10" class="ff-mono f-muted" text-anchor="middle">up to 1.5%</text>
+<text x="302.6" y="160.0" font-size="10" class="ff-mono f-muted" text-anchor="middle">5% rising to 20% below $0.99</text>
+<rect x="230.2" y="244.0" width="271.1" height="24.0" rx="4" class="f-text" stroke-width="1" fill-opacity="0.85"/>
+<text x="365.8" y="260.0" font-size="10.5" class="ff-mono f-surface" text-anchor="middle">$1 of collateral, less 0.5% to 5%</text>
+<line x1="170.0" y1="296.0" x2="652.0" y2="296.0" class="s-muted" stroke-width="1"/>
+<line x1="170.0" y1="296.0" x2="170.0" y2="301.0" class="s-muted" stroke-width="1"/>
+<text x="170.0" y="316.0" font-size="10" class="ff-mono f-muted" text-anchor="middle">$0.94</text>
+<line x1="230.2" y1="296.0" x2="230.2" y2="301.0" class="s-muted" stroke-width="1"/>
+<text x="230.2" y="316.0" font-size="10" class="ff-mono f-muted" text-anchor="middle">$0.95</text>
+<line x1="290.5" y1="296.0" x2="290.5" y2="301.0" class="s-muted" stroke-width="1"/>
+<text x="290.5" y="316.0" font-size="10" class="ff-mono f-muted" text-anchor="middle">$0.96</text>
+<line x1="350.8" y1="296.0" x2="350.8" y2="301.0" class="s-muted" stroke-width="1"/>
+<text x="350.8" y="316.0" font-size="10" class="ff-mono f-muted" text-anchor="middle">$0.97</text>
+<line x1="411.0" y1="296.0" x2="411.0" y2="301.0" class="s-muted" stroke-width="1"/>
+<text x="411.0" y="316.0" font-size="10" class="ff-mono f-muted" text-anchor="middle">$0.98</text>
+<line x1="471.2" y1="296.0" x2="471.2" y2="301.0" class="s-muted" stroke-width="1"/>
+<text x="471.2" y="316.0" font-size="10" class="ff-mono f-muted" text-anchor="middle">$0.99</text>
+<line x1="531.5" y1="296.0" x2="531.5" y2="301.0" class="s-muted" stroke-width="1"/>
+<text x="531.5" y="316.0" font-size="10" class="ff-mono f-muted" text-anchor="middle">$1.00</text>
+<line x1="591.8" y1="296.0" x2="591.8" y2="301.0" class="s-muted" stroke-width="1"/>
+<text x="591.8" y="316.0" font-size="10" class="ff-mono f-muted" text-anchor="middle">$1.01</text>
+<line x1="652.0" y1="296.0" x2="652.0" y2="301.0" class="s-muted" stroke-width="1"/>
+<text x="652.0" y="316.0" font-size="10" class="ff-mono f-muted" text-anchor="middle">$1.02</text>
+<line x1="531.5" y1="62.0" x2="531.5" y2="296.0" class="s-text" stroke-width="1" stroke-dasharray="2 3"/>
+<text x="24.0" y="352.0" font-size="10.5" class="ff-mono f-muted" text-anchor="start">Each layer is a backstop for the one before: the module trades at $1 while its reserve lasts;</text>
+<text x="24.0" y="370.0" font-size="10.5" class="ff-mono f-muted" text-anchor="start">the toll makes pushing the price away from $1 expensive; redemption pays $1 of collateral.</text>
 </svg>

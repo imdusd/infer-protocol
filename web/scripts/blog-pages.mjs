@@ -7,7 +7,7 @@
 // and at the head of the post. Its social card is content/blog/<slug>.png when present (scripts/blog-cards.mjs).
 // Figures: `![Caption](figures/name.svg)` inlines content/blog/<slug>/figures/name.svg into the page as a <figure>, so it
 // takes the theme's colours from the CSS. The SVG is ours but is still checked (`figureSvg`): no script, no event
-// handler, no style attribute (the CSP allows none), no link, no outside reference.
+// handler, no style attribute (the CSP allows none), no link, no outside reference (a url() may name only an id in the figure).
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, copyFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Marked } from "marked";
@@ -139,7 +139,7 @@ export function figureSvg(contentDir, slug, href) {
   if (!existsSync(file)) throw Error(`${slug}: missing figure ${href}`);
   const svg = readFileSync(file, "utf8").replace(/^<\?xml[^>]*>\s*/, "").trim();
   if (!/^<svg[\s>]/.test(svg) || !svg.endsWith("</svg>")) throw Error(`${href}: not one <svg> element`);
-  const banned = [/<script/i, /<foreignObject/i, /<(a|use|image|iframe|style)[\s>]/i, /\son[a-z]+\s*=/i, /\sstyle\s*=/i, /(xlink:)?href\s*=/i, /url\(/i, /javascript:/i, /<!/];
+  const banned = [/<script/i, /<foreignObject/i, /<(a|use|image|iframe|style)[\s>]/i, /\son[a-z]+\s*=/i, /\sstyle\s*=/i, /(xlink:)?href\s*=/i, /url\((?!#[a-z0-9-]+\))/i, /javascript:/i, /<!/];
   for (const b of banned) if (b.test(svg)) throw Error(`${href}: refused (${b})`);
   return svg;
 }
