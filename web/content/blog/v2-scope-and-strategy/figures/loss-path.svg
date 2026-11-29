@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 360" width="560" height="360" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">
+<rect x="10.0" y="10.0" width="160.0" height="86.5" rx="6" class="f-raised s-text" stroke-width="1.2"/>
+<text x="22.0" y="31.0" class="f-text t-b" font-size="14" text-anchor="start">A spoke loses</text>
+<text x="22.0" y="50.5" class="f-muted" font-size="13" text-anchor="start">a bad loan, a</text>
+<text x="22.0" y="69.3" class="f-muted" font-size="13" text-anchor="start">frozen stable</text>
+<text x="22.0" y="88.2" class="f-muted" font-size="13" text-anchor="start">or a vault loss</text>
+<rect x="200.0" y="10.0" width="190.0" height="86.5" rx="6" class="f-surface s-text" stroke-width="1.2"/>
+<text x="212.0" y="31.0" class="f-text t-b" font-size="14" text-anchor="start">1. Its reserve</text>
+<text x="212.0" y="50.5" class="f-muted" font-size="13" text-anchor="start">a share of that</text>
+<text x="212.0" y="69.3" class="f-muted" font-size="13" text-anchor="start">spoke's interest</text>
+<text x="212.0" y="88.2" class="f-muted" font-size="13" text-anchor="start">pays first</text>
+<line x1="295.0" y1="98.5" x2="295.0" y2="112.5" class="s-text" stroke-width="1.2"/>
+<polygon points="295.0,112.5 291.5,104.3 298.5,104.3" class="f-text"/>
+<rect x="200.0" y="114.5" width="190.0" height="105.4" rx="6" class="f-surface s-text" stroke-width="1.2"/>
+<text x="212.0" y="135.6" class="f-text t-b" font-size="14" text-anchor="start">2. The brake</text>
+<text x="212.0" y="155.1" class="f-muted" font-size="13" text-anchor="start">what is left is</text>
+<text x="212.0" y="173.9" class="f-muted" font-size="13" text-anchor="start">marked unbacked:</text>
+<text x="212.0" y="192.8" class="f-muted" font-size="13" text-anchor="start">new core borrowing</text>
+<text x="212.0" y="211.6" class="f-muted" font-size="13" text-anchor="start">stops past a limit</text>
+<line x1="295.0" y1="221.9" x2="295.0" y2="235.9" class="s-text" stroke-width="1.2"/>
+<polygon points="295.0,235.9 291.5,227.7 298.5,227.7" class="f-text"/>
+<rect x="200.0" y="237.9" width="190.0" height="67.7" rx="6" class="f-surface s-text" stroke-width="1.2"/>
+<text x="212.0" y="258.9" class="f-text t-b" font-size="14" text-anchor="start">3. The Treasury</text>
+<text x="212.0" y="278.4" class="f-muted" font-size="13" text-anchor="start">covers it, by a</text>
+<text x="212.0" y="297.3" class="f-muted" font-size="13" text-anchor="start">Safe act in public</text>
+<line x1="170.0" y1="40.0" x2="198.0" y2="40.0" class="s-text" stroke-width="1.2"/>
+<polygon points="198.0,40.0 189.7,43.5 189.7,36.5" class="f-text"/>
+<rect x="410.0" y="10.0" width="140.0" height="105.4" rx="6" class="f-surface s-bad" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="422.0" y="31.0" class="f-text t-b" font-size="14" text-anchor="start">Never</text>
+<text x="422.0" y="50.5" class="f-muted" font-size="13" text-anchor="start">the collateral</text>
+<text x="422.0" y="69.3" class="f-muted" font-size="13" text-anchor="start">of core loans</text>
+<text x="422.0" y="88.2" class="f-muted" font-size="13" text-anchor="start">or of another</text>
+<text x="422.0" y="107.0" class="f-muted" font-size="13" text-anchor="start">spoke</text>
+<text x="10.0" y="344.0" class="f-muted" font-size="12" text-anchor="start">Each spoke's cap bounds the worst case.</text>
+</svg>

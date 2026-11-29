@@ -5811,6 +5811,46 @@ dialog.links-qr :focus-visible {
 .post-body > * {
   max-width: 68ch;
 }
+/* Figures in a post: inline SVG drawn with these classes, so a diagram follows the theme like the text. */
+.post-body > .post-figure {
+  max-width: none;
+  margin: 28px 0;
+}
+/* On a phone a diagram keeps a readable size and scrolls sideways inside its own box, never the page. */
+.post-figure {
+  overflow-x: auto;
+}
+.post-figure svg {
+  display: block;
+  width: 100%;
+  min-width: 520px;
+  height: auto;
+  max-width: 760px;
+  font-family: inherit;
+}
+.post-figure figcaption {
+  margin-top: 10px;
+  max-width: 68ch;
+  color: var(--muted);
+  font-size: 12px;
+}
+.post-figure .f-text { fill: var(--text); }
+.post-figure .f-muted { fill: var(--muted); }
+.post-figure .f-surface { fill: var(--surface); }
+.post-figure .f-raised { fill: var(--raised); }
+.post-figure .f-good { fill: var(--healthy); }
+.post-figure .f-warn { fill: var(--caution); }
+.post-figure .f-bad { fill: var(--danger); }
+.post-figure .f-none { fill: none; }
+.post-figure .s-text { stroke: var(--text); }
+.post-figure .s-muted { stroke: var(--muted); }
+.post-figure .s-rule { stroke: var(--rule); }
+.post-figure .s-good { stroke: var(--healthy); }
+.post-figure .s-warn { stroke: var(--caution); }
+.post-figure .s-bad { stroke: var(--danger); }
+.post-figure .t-b { font-weight: 700; }
+.post-figure .t-s { font-size: 11px; }
+.post-figure .t-l { font-size: 15px; }
 .post-body > .table-wrap {
   max-width: none;
 }

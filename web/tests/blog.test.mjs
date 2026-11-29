@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, copyFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { readPosts, renderBlog, feed, frontMatter, plate, BLOG_SITE } from "../scripts/blog-pages.mjs";
+import { readPosts, renderBlog, feed, frontMatter, plate, figureSvg, BLOG_SITE } from "../scripts/blog-pages.mjs";
 
 const content = new URL("../content/blog/", import.meta.url).pathname;
 
@@ -79,6 +79,47 @@ test("a post renders its title, plate, living line, contents and changelog; raw 
   const index = readFileSync(join(out, "index.html"), "utf8");
   assert.match(index, /href="test-post\/"/);
   assert.match(readFileSync(join(out, "404.html"), "utf8"), /name="robots" content="noindex"/);
+});
+
+test("a figure is inlined as a <figure> with its caption, outside any <p>; a figure carrying anything active is refused", () => {
+  const out = mkdtempSync(join(tmpdir(), "blog-"));
+  const dir = mkdtempSync(join(tmpdir(), "blog-content-"));
+  const blog = join(dir, "content", "blog");
+  mkdirSync(join(blog, "fig-post", "figures"), { recursive: true });
+  mkdirSync(join(dir, "public"));
+  copyFileSync(new URL("../public/favicon.svg", import.meta.url), join(dir, "public", "favicon.svg"));
+  const good = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" class="f-good"/></svg>`;
+  writeFileSync(join(blog, "fig-post", "figures", "box.svg"), good);
+  writeFileSync(join(blog, "fig-post.md"), `---\ntitle: "F"\ndate: 2026-11-29\nsummary: "S"\n---\nText.\n\n![A box & more](figures/box.svg)\n`);
+  writeFileSync(join(out, "index.html"), `<html><head><title>x</title><meta name="description" content="" /></head><body><!--BLOG-BODY--></body></html>`);
+  renderBlog({ outDir: out, contentDir: blog });
+  const html = readFileSync(join(out, "fig-post", "index.html"), "utf8");
+  assert.match(html, /<figure class="post-figure"><svg role="img" aria-label="A box &amp; more" xmlns=/);
+  assert.match(html, /<figcaption>A box &amp; more<\/figcaption><\/figure>/);
+  assert.ok(!/<p><figure/.test(html), "a figure is not inside a paragraph");
+  const bad = [
+    `<svg><script>alert(1)</script></svg>`,
+    `<svg><rect onload="x()"/></svg>`,
+    `<svg><rect style="fill:red"/></svg>`,
+    `<svg><a href="https://x"><rect/></a></svg>`,
+    `<svg><use xlink:href="#a"/></svg>`,
+    `<svg><rect fill="url(https://x/a)"/></svg>`,
+    `<svg><foreignObject/></svg>`,
+    `<svg><style>rect{}</style></svg>`,
+    `<!DOCTYPE svg><svg></svg>`,
+    `<div></div>`,
+  ];
+  for (const b of bad) {
+    writeFileSync(join(blog, "fig-post", "figures", "bad.svg"), b);
+    assert.throws(() => figureSvg(blog, "fig-post", "figures/bad.svg"), undefined, b);
+  }
+  for (const href of ["../x.svg", "figures/../x.svg", "figures/x.png", "https://x/a.svg", "figures/missing.svg"])
+    assert.throws(() => figureSvg(blog, "fig-post", href), undefined, href);
+});
+
+test("every figure the posts use passes the checks and has no inline style", () => {
+  for (const p of readPosts(content))
+    for (const [, href] of p.body.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) assert.ok(!/style=/.test(figureSvg(content, p.slug, href)), href);
 });
 
 test("the plate is deterministic per slug and carries no inline style", () => {

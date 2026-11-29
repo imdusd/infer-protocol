@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 360" width="560" height="360" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">
+<rect x="190.0" y="120.0" width="180.0" height="124.2" rx="6" class="f-raised s-text" stroke-width="1.2"/>
+<text x="202.0" y="141.0" class="f-text t-b" font-size="14" text-anchor="start">Ethereum</text>
+<text x="202.0" y="160.5" class="f-muted" font-size="13" text-anchor="start">core + hub</text>
+<text x="202.0" y="179.3" class="f-muted" font-size="13" text-anchor="start">stable module</text>
+<text x="202.0" y="198.2" class="f-muted" font-size="13" text-anchor="start">IMD house</text>
+<text x="202.0" y="217.1" class="f-muted" font-size="13" text-anchor="start">fixed loans</text>
+<text x="202.0" y="235.9" class="f-muted" font-size="13" text-anchor="start">Morpho lender</text>
+<rect x="10.0" y="10.0" width="160.0" height="86.5" rx="6" class="f-surface s-text" stroke-width="1.2"/>
+<text x="22.0" y="31.0" class="f-text t-b" font-size="14" text-anchor="start">Robinhood Chain</text>
+<text x="22.0" y="50.5" class="f-muted" font-size="13" text-anchor="start">core: ETH, USDG</text>
+<text x="22.0" y="69.3" class="f-muted" font-size="13" text-anchor="start">USDG module</text>
+<text x="22.0" y="88.2" class="f-muted" font-size="13" text-anchor="start">stocks on Morpho</text>
+<rect x="390.0" y="10.0" width="160.0" height="86.5" rx="6" class="f-surface s-text" stroke-width="1.2"/>
+<text x="402.0" y="31.0" class="f-text t-b" font-size="14" text-anchor="start">Base</text>
+<text x="402.0" y="50.5" class="f-muted" font-size="13" text-anchor="start">core: ETH, BTC,</text>
+<text x="402.0" y="69.3" class="f-muted" font-size="13" text-anchor="start">wstETH</text>
+<text x="402.0" y="88.2" class="f-muted" font-size="13" text-anchor="start">USDC module</text>
+<line x1="150.0" y1="97.0" x2="220.0" y2="120.0" class="s-text" stroke-width="1.6"/>
+<line x1="410.0" y1="97.0" x2="340.0" y2="120.0" class="s-text" stroke-width="1.6"/>
+<rect x="112.0" y="114.0" width="76.0" height="18.0" rx="3" class="f-surface s-rule" stroke-width="0.6"/>
+<text x="150.0" y="127.0" class="f-muted t-s" text-anchor="middle">our bridge</text>
+<rect x="372.0" y="114.0" width="76.0" height="18.0" rx="3" class="f-surface s-rule" stroke-width="0.6"/>
+<text x="410.0" y="127.0" class="f-muted t-s" text-anchor="middle">our bridge</text>
+<line x1="170.0" y1="40.0" x2="390.0" y2="40.0" class="s-rule" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="280.0" y="34.0" class="f-muted t-s" text-anchor="middle">no direct path</text>
+<text x="12.0" y="278.0" class="f-muted" font-size="12" text-anchor="start">Each path: up to 2,500 imdUSD a day arrives at once; more waits</text>
+<text x="12.0" y="295.4" class="f-muted" font-size="12" text-anchor="start">12 hours, so the Safe can stop a forged message. Base to Ethereum</text>
+<text x="12.0" y="312.8" class="f-muted" font-size="12" text-anchor="start">waits for Ethereum finality (about 30 min); Ethereum out: 3 min.</text>
+</svg>

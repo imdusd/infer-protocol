@@ -5,6 +5,9 @@
 // Posts are ours, but they are still Markdown from a file: raw HTML in them is shown as text, never rendered.
 // Every post also gets a "plate": a guilloché rosette drawn from its slug (deterministic), shown on the index
 // and at the head of the post. Its social card is content/blog/<slug>.png when present (scripts/blog-cards.mjs).
+// Figures: `![Caption](figures/name.svg)` inlines content/blog/<slug>/figures/name.svg into the page as a <figure>, so it
+// takes the theme's colours from the CSS. The SVG is ours but is still checked (`figureSvg`): no script, no event
+// handler, no style attribute (the CSP allows none), no link, no outside reference.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, copyFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Marked } from "marked";
@@ -128,7 +131,20 @@ export function plate(slug, { size = 120, strands = 14, className = "plate" } = 
 
 const NUMERIC = /^[\s$€£Ɨ~≈<>±+-]*[\d.,]+\s*(%|x|×|k|m|bn|M|B|IMD|ETH|USD|USDC|imdUSD)?\s*$/;
 
-function renderBody(post) {
+/** A post's figure, checked, without its XML prolog. Throws on anything a figure must not carry. */
+export function figureSvg(contentDir, slug, href) {
+  const m = href.match(/^figures\/([a-z0-9]+(?:-[a-z0-9]+)*)\.svg$/);
+  if (!m) throw Error(`${slug}: a figure is figures/<name>.svg, not ${href}`);
+  const file = resolve(contentDir, slug, "figures", `${m[1]}.svg`);
+  if (!existsSync(file)) throw Error(`${slug}: missing figure ${href}`);
+  const svg = readFileSync(file, "utf8").replace(/^<\?xml[^>]*>\s*/, "").trim();
+  if (!/^<svg[\s>]/.test(svg) || !svg.endsWith("</svg>")) throw Error(`${href}: not one <svg> element`);
+  const banned = [/<script/i, /<foreignObject/i, /<(a|use|image|iframe|style)[\s>]/i, /\son[a-z]+\s*=/i, /\sstyle\s*=/i, /(xlink:)?href\s*=/i, /url\(/i, /javascript:/i, /<!/];
+  for (const b of banned) if (b.test(svg)) throw Error(`${href}: refused (${b})`);
+  return svg;
+}
+
+function renderBody(post, contentDir) {
   const used = new Map();
   const headings = [];
   const marked = new Marked({ gfm: true });
@@ -138,6 +154,17 @@ function renderBody(post) {
     },
     renderer: {
       html: (token) => escapeHtml(token.text),
+      paragraph(token) {
+        const inner = this.parser.parseInline(token.tokens);
+        // A figure stands on its own: not inside a <p>.
+        return token.tokens.length === 1 && token.tokens[0].type === "image" ? `${inner}\n` : `<p>${inner}</p>\n`;
+      },
+      image(token) {
+        if (!contentDir) throw Error(`${post.slug}: an image needs the content folder`);
+        const svg = figureSvg(contentDir, post.slug, token.href);
+        const cap = token.text ? `<figcaption>${escapeHtml(token.text)}</figcaption>` : "";
+        return `<figure class="post-figure">${svg.replace(/^<svg/, `<svg role="img" aria-label="${escapeHtml(token.text || "Figure")}"`)}${cap}</figure>`;
+      },
       heading(token) {
         let id = slugify(token.text) || "section";
         const n = used.get(id) ?? 0;
@@ -275,7 +302,7 @@ export function renderBlog({ outDir, contentDir, site = BLOG_SITE }) {
   };
 
   for (const p of posts) {
-    const { html, headings } = renderBody(p);
+    const { html, headings } = renderBody(p, contentDir);
     const contents = toc(headings);
     const card = existsSync(resolve(contentDir, `${p.slug}.png`));
     if (card) {
