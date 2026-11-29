@@ -346,7 +346,13 @@ export function renderBlog({ outDir, contentDir, site = BLOG_SITE }) {
 
   // Each post as Markdown beside its HTML (<slug>/index.md), served by the Worker to a request that asks for
   // text/markdown (worker/markdown.js).
+  // Its figures are published beside it (checked as on the page), so the Markdown's figure links resolve.
   for (const p of posts) {
+    for (const [, href] of p.body.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)) {
+      const svg = figureSvg(contentDir, p.slug, href);
+      mkdirSync(resolve(outDir, p.slug, "figures"), { recursive: true });
+      writeFileSync(resolve(outDir, p.slug, href), svg);
+    }
     const dates = `Published ${longDate(p.meta.date)}` + (p.meta.updated ? `, updated ${longDate(p.meta.updated)}` : "") + (p.meta.living ? ". A living document" : "");
     writeFileSync(
       resolve(outDir, p.slug, "index.md"),

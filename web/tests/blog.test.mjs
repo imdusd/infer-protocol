@@ -97,6 +97,7 @@ test("a figure is inlined as a <figure> with its caption, outside any <p>; a fig
   assert.match(html, /<figure class="post-figure"><svg role="img" aria-label="A box &amp; more" xmlns=/);
   assert.match(html, /<figcaption>A box &amp; more<\/figcaption><\/figure>/);
   assert.ok(!/<p><figure/.test(html), "a figure is not inside a paragraph");
+  assert.equal(readFileSync(join(out, "fig-post", "figures", "box.svg"), "utf8"), good, "the Markdown copy's figure is published");
   const bad = [
     `<svg><script>alert(1)</script></svg>`,
     `<svg><rect onload="x()"/></svg>`,
