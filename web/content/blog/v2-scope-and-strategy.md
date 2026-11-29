@@ -205,7 +205,8 @@ connects to Ethereum only.
 - **Three verifiers on every message.** LayerZero Labs, Twinstake and P2P must all sign.
 - **A delay on large amounts.** On each route up to 2,500 imdUSD a day arrives at once; anything more is queued for 12 hours,
   claimable by anyone after that, so the Safe has time to stop a forged message.
-- **Finality first.** A transfer from Base to Ethereum waits until Base's batch is final on Ethereum, about 30 minutes.
+- **Finality first.** A transfer from Base or Robinhood Chain to Ethereum waits until its batch is final on Ethereum,
+  about 30 minutes. Transfers out of Ethereum take about 3 minutes.
 
 Adding a chain later needs no change to any deployed contract: a new deployment there and one new route on Ethereum,
 proposed through the timelock.
