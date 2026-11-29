@@ -12,6 +12,7 @@
 import { handleRpc } from "./rpc.js";
 import { handleSwap } from "./swap.js";
 import { handleSupply } from "./supply.js";
+import { markdownResponse, varyOnAccept } from "./markdown.js";
 
 // Module-private: a Worker entry module may export only handlers (the runtime refuses to start otherwise).
 const FRAME_ANCESTORS =
@@ -49,7 +50,11 @@ export default {
     // Total and circulating supply for listings (worker/supply.js): plain numbers, and /supply.json.
     if (url.pathname === "/supply.json" || url.pathname.startsWith("/supply/"))
       return handleSupply(url, env, { waitUntil: ctx?.waitUntil?.bind(ctx) });
-    const response = await env.ASSETS.fetch(request);
+    // Pages as Markdown for agents that ask for it (worker/markdown.js): the home page answers with llms.txt,
+    // a blog post with the index.md written beside it. The whitepaper has neither, so it always gets its HTML.
+    const markdown = await markdownResponse(request, env);
+    if (markdown) return markdown;
+    const response = varyOnAccept(await env.ASSETS.fetch(request));
     return FRAMEABLE.has(url.pathname) && response.ok
       ? frameable(response)
       : response;
