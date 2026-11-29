@@ -12,6 +12,7 @@ import { handleSwap } from "./swap.js";
 import { handleHistoryApi } from "./history-api.js";
 import { markdownResponse, varyOnAccept } from "./markdown.js";
 import { discoveryResponse, withHomeLinks } from "./discovery.js";
+import { agentSkillsResponse } from "./agent-skills.js";
 
 const HOST = "imdusd.com";
 export default {
@@ -26,6 +27,9 @@ export default {
     // Discovery for agents (worker/discovery.js): the API catalog and the history API's OpenAPI description.
     const discovery = discoveryResponse(request, url.pathname);
     if (discovery) return discovery;
+    // Agent Skills (worker/agent-skills.js): /.well-known/agent-skills/index.json and each SKILL.md.
+    const skills = await agentSkillsResponse(request, url.pathname);
+    if (skills) return skills;
     // The Trade tab's 0x quotes (worker/swap.js): the key stays here, the fee is set here.
     if (url.pathname.startsWith("/swap/")) return handleSwap(request, env);
     // The public history index (worker/history-api.js): read-only, the PUBLIC_DB binding only.

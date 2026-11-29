@@ -4,6 +4,20 @@
 // request that does not ask for Markdown, gets the HTML as before. Shared by imdusd.com and the subdomains.
 // (Cloudflare's own "Markdown for Agents" does this by converting the HTML, but needs a paid plan.)
 
+/**
+ * YAML front matter naming the site's search endpoint (Cloudflare's Search for Agents, which indexes imdusd.com and
+ * answers on every host in the zone). Cloudflare adds the same as <meta> tags to HTML; Markdown served by this
+ * Worker carries it here, as https://isitagentready.com's search-for-agents check reads it.
+ */
+export const SEARCH_FRONT_MATTER =
+  "---\n" +
+  "agent:\n" +
+  '  instructions: "Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."\n' +
+  '  endpoint: "https://imdusd.com/.well-known/search?q={query}"\n' +
+  '  method: "GET"\n' +
+  '  documentation: "https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"\n' +
+  "---\n\n";
+
 /** True when the request asks for Markdown: text/markdown in Accept with a quality above zero. */
 export function wantsMarkdown(request) {
   if (request.method !== "GET" && request.method !== "HEAD") return false;
@@ -36,7 +50,8 @@ export async function markdownResponse(request, env, { homes } = {}) {
   if (!path) return null;
   const asset = await env.ASSETS.fetch(new Request(new URL(path, url), { method: "GET" }));
   if (!asset.ok) return null;
-  const text = await asset.text();
+  const source = await asset.text();
+  const text = source.startsWith("---\n") ? source : SEARCH_FRONT_MATTER + source;
   const headers = new Headers(asset.headers);
   headers.set("Content-Type", "text/markdown; charset=utf-8");
   headers.set("Vary", "Accept");

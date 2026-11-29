@@ -2,7 +2,7 @@
 // llms.txt) as text/markdown; every other request, and a page with no Markdown, gets the HTML with Vary: Accept.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { wantsMarkdown, markdownPath } from "../worker/markdown.js";
+import { wantsMarkdown, markdownPath, SEARCH_FRONT_MATTER } from "../worker/markdown.js";
 import site from "../worker/index.js";
 import sub from "../worker/infer.js";
 
@@ -51,7 +51,8 @@ test("imdusd.com: a docs page asked for as Markdown is its index.md, as text/mar
   assert.equal(res.headers.get("vary"), "Accept");
   assert.equal(res.headers.get("x-content-type-options"), "nosniff");
   const body = await res.text();
-  assert.equal(body, FILES["/docs/overview/faq/index.md"][0]);
+  assert.equal(body, SEARCH_FRONT_MATTER + FILES["/docs/overview/faq/index.md"][0]);
+  assert.match(body, /^---\nagent:\n[\s\S]*endpoint: "https:\/\/imdusd\.com\/\.well-known\/search\?q=\{query\}"/);
   assert.equal(res.headers.get("x-markdown-tokens"), String(Math.ceil(body.length / 4)));
 });
 
@@ -59,7 +60,7 @@ test("imdusd.com: the home page and the docs index as Markdown are llms.txt", as
   for (const path of ["/", "/docs/"]) {
     const res = await site.fetch(req(path, "text/markdown"), env());
     assert.equal(res.headers.get("content-type"), "text/markdown; charset=utf-8");
-    assert.equal(await res.text(), FILES["/llms.txt"][0]);
+    assert.equal(await res.text(), SEARCH_FRONT_MATTER + FILES["/llms.txt"][0]);
   }
 });
 
