@@ -118,10 +118,13 @@ export const questions = (md) =>
     });
 
 /** Path from one docs page directory to another, both relative to the site root, ending in "/". */
-const linkBetween = (fromDir, toDir) => {
+const relativeLink = (fromDir, toDir) => {
   const r = posix.relative(fromDir, toDir);
   return r === "" ? "./" : `${r}/`;
 };
+/** The same address from the site root. Cloudflare's agent search resolves `../` links as if the page had
+ * no trailing slash (one level too high, so /docs drops out), so the published site links from the root. */
+const rootLink = (_fromDir, toDir) => (toDir === "" ? "/" : `/${toDir}/`);
 
 /**
  * @param site The public origin (https://imdusd.com) when building the site that is published there:
@@ -129,6 +132,8 @@ const linkBetween = (fromDir, toDir) => {
  * for the full export, whose host is not known.
  */
 export function renderDocs({ outDir, contentDir, terminal, site }) {
+  // The full export's host is not known, so it keeps relative links; the published site links from its root.
+  const linkBetween = site ? rootLink : relativeLink;
   const files = walk(contentDir).map((f) => f.split("\\").join("/"));
   const pages = files.map((file) => {
     const { meta, body } = frontMatter(readFileSync(resolve(contentDir, file), "utf8"), file);
@@ -173,7 +178,7 @@ export function renderDocs({ outDir, contentDir, terminal, site }) {
   };
 
   const footer = (currentDir) => {
-    const root = posix.relative(currentDir, "") || ".";
+    const root = site ? "" : posix.relative(currentDir, "") || ".";
     return (
       `<footer class="site-footer">` +
       `<div class="foot-brand"><a class="wordmark" href="${root}/" aria-label="imdUSD home">imd<b>USD</b></a><span>Built on IdentityMD</span></div>` +
