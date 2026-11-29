@@ -267,4 +267,13 @@ export const changedOn = (file) => {
     return "";
   }
 };
+/**
+ * robots.txt for every site: open to all crawlers, with Content Signals (https://contentsignals.org/) saying
+ * the content may be used for search results, as live input to AI answers, and for AI training.
+ */
+export const robotsTxt = (site) =>
+  `# Content Signals: search = search results; ai-input = AI answers that read the page live;\n` +
+  `# ai-train = training AI models. See https://contentsignals.org/\n` +
+  `User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`;
+
 export const urlEntry = (loc, day) => `  <url><loc>${loc}</loc>${day ? `<lastmod>${day}</lastmod>` : ""}</url>`;

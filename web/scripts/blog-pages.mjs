@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, copyFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Marked } from "marked";
-import { postLd, urlEntry } from "./seo.mjs";
+import { postLd, robotsTxt, urlEntry } from "./seo.mjs";
 
 export const BLOG_SITE = "https://blog.imdusd.com";
 const BLOG_DESCRIPTION = "Publications from imdUSD, the dollar stablecoin priced by AI agents: how the oracle works, protocol strategy, releases and research.";
@@ -365,7 +365,7 @@ export function renderBlog({ outDir, contentDir, site = BLOG_SITE }) {
       posts.map((p) => `- [${p.meta.title}](${site}/${p.slug}/): ${p.meta.summary}`).join("\n") +
       `\n- [imdUSD](https://imdusd.com/llms.txt): the protocol\n- [INFER](https://infer.imdusd.com/llms.txt): its token\n`,
   );
-  writeFileSync(resolve(outDir, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
+  writeFileSync(resolve(outDir, "robots.txt"), robotsTxt(site));
   return posts;
 }
 

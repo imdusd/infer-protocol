@@ -13,7 +13,7 @@ import { renderDocs, socialTags } from "./scripts/docs-pages.mjs";
 // @ts-expect-error plain ESM build script without types
 import { inferLlms } from "./scripts/infer-llms.mjs";
 // @ts-expect-error plain ESM build script without types
-import { buildSummary, changedOn, headingOnly, homeLd, homeSummary, inferLd, inferSummary, statsLd, statsSummary, urlEntry, withSummary } from "./scripts/seo.mjs";
+import { buildSummary, changedOn, headingOnly, homeLd, homeSummary, inferLd, inferSummary, robotsTxt, statsLd, statsSummary, urlEntry, withSummary } from "./scripts/seo.mjs";
 // @ts-expect-error plain ESM build script without types
 import { renderBlog } from "./scripts/blog-pages.mjs";
 import react from "@vitejs/plugin-react";
@@ -87,11 +87,7 @@ const LAUNCH_REDIRECTS = `/analytics /stats/ 301
 /analytics/ /stats/ 301
 /analytics/* /stats/ 301
 `;
-const ROBOTS = `User-agent: *
-Allow: /
-
-Sitemap: ${SITE}/sitemap.xml
-`;
+const ROBOTS = robotsTxt(SITE);
 /**
  * The headers Cloudflare serves with every public response. The Content-Security-Policy is built
  * after the export is written: the one inline script (the theme bootstrap in each page's <head>) is
@@ -396,7 +392,7 @@ function inferSite(): Plugin {
       this.emitFile({
         type: "asset",
         fileName: "robots.txt",
-        source: `User-agent: *\nAllow: /\n\nSitemap: ${INFER_SITE}/sitemap.xml\n`,
+        source: robotsTxt(INFER_SITE),
       });
       this.emitFile({ type: "asset", fileName: "llms.txt", source: LLMS });
       this.emitFile({ type: "asset", fileName: "rpc-allow.json", source: JSON.stringify(RPC_ALLOW, null, 1) + "\n" });
