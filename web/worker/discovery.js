@@ -13,13 +13,14 @@ export const HOME_LINKS = [
   `</llms.txt>; rel="describedby"; type="text/markdown"`,
 ].join(", ");
 
-/** RFC 9727 API catalog: the one public API, with its OpenAPI description and its status document (/meta). */
+/** RFC 9727 API catalog: the one public API, with its OpenAPI description, its docs and its status document (/meta). */
 export const API_CATALOG = {
   linkset: [
     {
       anchor: `${SITE}/api/v1/`,
       "service-desc": [{ href: `${SITE}/api/openapi.json`, type: "application/vnd.oai.openapi+json" }],
-      "service-meta": [{ href: `${SITE}/api/v1/meta`, type: "application/json" }],
+      "service-doc": [{ href: `${SITE}/docs/reference/history-api/`, type: "text/html" }],
+      status: [{ href: `${SITE}/api/v1/meta`, type: "application/json" }],
     },
   ],
 };
@@ -63,6 +64,7 @@ export const OPENAPI = {
       "Responses carry `through` (the last block indexed) and `unverified`. CORS is open; requests that miss " +
       "Cloudflare's cache are rate limited per visitor.",
   },
+  externalDocs: { url: `${SITE}/docs/reference/history-api/` },
   servers: [{ url: `${SITE}/api/v1` }],
   paths: {
     "/meta": {

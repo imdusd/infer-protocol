@@ -46,6 +46,8 @@ test("/.well-known/api-catalog is a linkset naming itself", async () => {
   assert.deepEqual(body, API_CATALOG);
   assert.equal(body.linkset[0].anchor, "https://imdusd.com/api/v1/");
   assert.equal(body.linkset[0]["service-desc"][0].href, "https://imdusd.com/api/openapi.json");
+  assert.equal(body.linkset[0]["service-doc"][0].href, "https://imdusd.com/docs/reference/history-api/");
+  assert.equal(body.linkset[0].status[0].href, "https://imdusd.com/api/v1/meta");
 });
 
 test("/api/openapi.json describes the two routes the history API serves, with its real limits", async () => {
