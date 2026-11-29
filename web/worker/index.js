@@ -1,7 +1,8 @@
 // imdusd.com's Worker. Cloudflare serves every file straight from its cache without invoking it, except /rpc
 // /swap/* and /api/v1/* (run_worker_first in wrangler.jsonc): the terminal's own Ethereum RPC (worker/rpc.js), cached per block,
 // keyed upstreams, an allowlist of the deployment's contracts, plus the event logs its loan book reads. The home page
-// and the docs run it too, only so a request asking for text/markdown gets Markdown (worker/markdown.js).
+// and the docs run it too, so a request asking for text/markdown gets Markdown (worker/markdown.js) and the home page
+// carries its Link header; so do /.well-known/api-catalog and /api/openapi.json (worker/discovery.js).
 //
 // The redirects below are now the zone's "Always Use HTTPS" setting and a www -> imdusd.com Redirect Rule, so
 // they never run for pages. Kept as the fallback if those are ever switched off: set run_worker_first back to
@@ -10,6 +11,7 @@ import { handleRpc } from "./rpc.js";
 import { handleSwap } from "./swap.js";
 import { handleHistoryApi } from "./history-api.js";
 import { markdownResponse, varyOnAccept } from "./markdown.js";
+import { discoveryResponse, withHomeLinks } from "./discovery.js";
 
 const HOST = "imdusd.com";
 export default {
@@ -21,6 +23,9 @@ export default {
       if (url.hostname === `www.${HOST}`) url.hostname = HOST;
       return Response.redirect(url.toString(), 301);
     }
+    // Discovery for agents (worker/discovery.js): the API catalog and the history API's OpenAPI description.
+    const discovery = discoveryResponse(request, url.pathname);
+    if (discovery) return discovery;
     // The Trade tab's 0x quotes (worker/swap.js): the key stays here, the fee is set here.
     if (url.pathname.startsWith("/swap/")) return handleSwap(request, env);
     // The public history index (worker/history-api.js): read-only, the PUBLIC_DB binding only.
@@ -30,7 +35,8 @@ export default {
     // Pages as Markdown for agents that ask for it (worker/markdown.js); the home page and the docs index
     // answer with llms.txt, which describes them both.
     const markdown = await markdownResponse(request, env, { homes: { "/": "/llms.txt", "/docs/": "/llms.txt" } });
-    if (markdown) return markdown;
-    return varyOnAccept(await env.ASSETS.fetch(request));
+    const response = markdown ?? varyOnAccept(await env.ASSETS.fetch(request));
+    // The homepage names the site's machine-readable resources in a Link header (RFC 8288).
+    return url.pathname === "/" && response.ok ? withHomeLinks(response) : response;
   },
 };
