@@ -11,6 +11,11 @@ import { dirname } from "node:path";
 export const SITE = "https://imdusd.com";
 export const INFER_SITE = "https://infer.imdusd.com";
 export const LAUNCHED = "2026-10-11";
+/**
+ * IndexNow (https://www.indexnow.org/): public by design. Every site serves it at /<key>.txt (web/public/ for
+ * imdusd.com, infer and blog; whitepaper/stage.mjs for the paper), proving the site may submit its own URLs.
+ */
+export const INDEXNOW_KEY = "3ed6b1d35af2ae2df74be2ac02925201";
 export const IMDUSD = "0x61aAF8a992A3143e2B0C9cB0030b9fE702854a25";
 export const VAULT = "0x0b69F8DA8D8cE521d74Ea69a7A3475B77302EF82";
 
@@ -156,6 +161,10 @@ export const statsSummary = () =>
     [
       "Live on-chain figures for imdUSD, the dollar stablecoin borrowed against staked IMD: its price against $1, what redeeming returns, every swarm price update, the loan book, a stress test, holders, events and the Treasury.",
       "The figures are read from Ethereum when the page opens. The same event logs are served as JSON by the public history index.",
+      "Peg: imdUSD's market price against $1 over time, with the redemption line, what one imdUSD returns when redeemed for sIMD. The redemption floor shows what 1 imdUSD is worth three ways.",
+      "Price updates: the IdentityMD swarm's accepted answers per day. Each one is a signed answer from a panel of AI agents to a fixed question about the collateral's price, checked on chain before it is used.",
+      "The loan book: debt outstanding and collateral locked at each day's end, imdUSD minted and burned per day, and every borrower's debt with its collateral ratio. A stress test asks which loans would fall below the minimum ratio if IMD fell now.",
+      "Also shown: where imdUSD sits by holder, the Treasury's balances, the protocol settings (changed only through a 48-hour timelock), how the peg, the loans and the oracle held through each stress since launch, the event log, and the paid work of the swarm the token serves.",
     ],
     [
       ["/api/v1/meta", "Public history index"],
@@ -171,6 +180,9 @@ export const buildSummary = () =>
     [
       "Order work from the IdentityMD agent swarm and pay in imdUSD from any wallet: describe it, get INFER BOX's check for free, and the swarm builds it. Questions come back as signed answers; builds land in a public repository.",
       "Also here: swarm oracle answers any contract can verify, the public history API, the open-source keeper, the peg pool and every contract address.",
+      "How an order works. Check it for free: INFER BOX compares the request with what the swarm has actually completed and refused, says what would stop it, and prices it. Each wallet gets 20 checks a day, and a check sends nothing to the swarm. Pay to run it: the price is the swarm's own fee in IMD at today's rate plus a small Box fee, paid in imdUSD. Follow it: questions come back as signed answers and builds land in a public repository you can read.",
+      "For developers: the INFER BOX API gives the same verdicts over HTTP with an API key from the Box. SwarmRelay relays the swarm's signed price and data answers to any contract and is open to anyone. The history API serves raw logs of imdUSD's contracts and the peg pool, shaped like eth_getLogs, with no key and open CORS. The keeper relays answers, marks and liquidates loans; every call is permissionless. The liquidity skill plans and simulates peg-pool liquidity without a key, and PegFeeHook prices that pool.",
+      "Contracts are on Ethereum mainnet, verified on Etherscan and Sourcify; read each address back on chain before you integrate. For payments, launch pairing, white label or swarm services, write to the address on this page.",
     ],
     [
       ["/docs/reference/oracle-and-question-binding/", "Swarm oracle answers"],
@@ -200,7 +212,12 @@ export const inferSummary = (page, L) => {
       `Claim INFER two ways: season points for using imdUSD, paid from the SeasonVault (${c.seasonVault}), and ${L.redemptions.map((r) => r.symbol).join(" or ")} redeemed at fixed rates for one year from launch through the LegacyRedeemer (${c.legacyRedeemer}).`,
       what,
     ],
-    "tokenomics/": [what],
+    "tokenomics/": [
+      what,
+      `The launch pool is seeded on the ${L.pair} side and held by the launch factory for good: nobody can pull its liquidity. The Treasury reserve is spent only by governance, every change public for 48 hours first. The Treasury also receives ${L.fees.treasuryBps / 100}% of the launch pool's trading fees, in ${L.pair} and INFER; that revenue funds the oracle and buys the INFER that is dripped into sINFER, the staking vault. There is no emission, only what the protocol earns.`,
+      `Points seasons: up to ${L.seasons.count} seasons of ${L.seasons.weeks} weeks, each announced at least 48 hours ahead with its pot and rules, which cannot change once announced. ${L.seasons.pointsRule} After a season a swarm panel checks the points file against the published rules before its claims open, and a claim vests over ${L.seasons.vestWeeks} weeks.`,
+      `${L.redemptions.map((r) => `${r.symbol} can be burned for INFER at a fixed rate ${r.window}`).join("; ")}. The founder stream pays ${Number(L.founder.amount).toLocaleString("en-US")} INFER linearly over ${L.founder.months} months${L.founder.cliffDays ? ` after a ${L.founder.cliffDays}-day cliff` : ""}. The full allocation:`,
+    ],
   }[page];
   const table =
     page === "tokenomics/"

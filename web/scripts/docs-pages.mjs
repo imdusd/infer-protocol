@@ -407,7 +407,7 @@ export function renderDocs({ outDir, contentDir, terminal, site }) {
     nav("docs") +
     `</main>` +
     footer("docs");
-  page("docs", "imdUSD docs", DOCS_DESCRIPTION, index, docsIndexLd(DOCS_DESCRIPTION));
+  page("docs", "imdUSD docs: how the stablecoin, its swarm oracle and contracts work", DOCS_DESCRIPTION, index, docsIndexLd(DOCS_DESCRIPTION));
   if (site) {
     // Every public page but the redacted one, which is not for crawlers until it has content.
     const urls = [
