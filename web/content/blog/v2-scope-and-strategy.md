@@ -295,12 +295,11 @@ $1 already do the job) and vote-escrow gauges (they need token emissions, and th
 
 ## Changelog
 
-- **2026-11-29** (later) Limits, fees and delays that governance can change are no longer quoted; the bridge is described as
-  LayerZero's OFT standard with our own safety rails; stock off-market hours are being decided.
 - **2026-11-29** The architecture changed: a blue-chip-only core, a minter hub with capped spokes, a 1:1 stable module,
   the IMD house for sIMD and seats, stock tokens on Morpho with our own oracle, fixed loans, and Base as a third chain
   from day one. Removed peg positions, the peg vault, the keeper's mint, the Allocator and the live redemption leg. No
-  launch date. Added diagrams.
+  launch date. The bridge is described as LayerZero's OFT standard with our own safety rails; stock off-market hours
+  are being decided; limits, fees and delays that governance can change are no longer quoted. Added diagrams.
 - **2026-11-09** Published the rebuilt core described under 2026-11-06, with the 2026-11-07 corrections. Added the
   November review to *How it has been checked*.
 - **2026-11-07** Corrections (also made to the version then published): a pledged seat's rewards are paid to its
