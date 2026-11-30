@@ -72,7 +72,7 @@
 <path d="M504.5,380.0 v80.0" class="s-warn" stroke-width="3" fill="none" stroke-linecap="round"/>
 <text x="520.0" y="390.0" font-size="9.5" class="ff-mono f-muted" text-anchor="start" letter-spacing="1.2">SPOKE · CAPPED</text>
 <text x="520.0" y="412.0" font-size="16" class="ff-serif f-text" text-anchor="start" font-weight="600">Fixed loans</text>
-<text x="520.0" y="432.0" font-size="11.5" class="ff-mono f-muted" text-anchor="start">14 days, no</text>
+<text x="520.0" y="432.0" font-size="11.5" class="ff-mono f-muted" text-anchor="start">fixed term, no</text>
 <text x="520.0" y="449.0" font-size="11.5" class="ff-mono f-muted" text-anchor="start">liquidation</text>
 <rect x="214.4" y="328.0" width="251.1" height="20.0" rx="10" class="f-surface s-warn" stroke-width="1"/>
 <text x="340.0" y="341.6" font-size="10.5" class="ff-mono f-warn" text-anchor="middle">each spoke capped, its loss contained</text>

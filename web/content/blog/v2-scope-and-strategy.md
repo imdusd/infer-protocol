@@ -22,9 +22,9 @@ mainnet since 11 October 2026. v2 is the version built to grow, and in November 
   first thing that holds the peg, before any other mechanism is needed.
 - **Everything riskier lives in its own capped market.** sIMD and identity.md seats, stock tokens and fixed loans each
   get a spoke with its own cap. A loss in one stays there.
-- **Fixed loans.** Borrow a fixed amount against sIMD for 14 days with no price feed and no liquidation.
-- **Stock tokens on Robinhood Chain, priced around the clock on weekdays,** with a guard against bad overnight prints.
-- **Three chains from day one.** Ethereum, Robinhood Chain and Base, one dollar moving between them over our own bridge.
+- **Fixed loans.** Borrow a fixed amount against sIMD for a fixed term, with no price feed and no liquidation.
+- **Stock tokens on Robinhood Chain,** in isolated markets with our own price oracle.
+- **Three chains from day one.** Ethereum, Robinhood Chain and Base, one dollar moving between them over LayerZero.
 
 The day-1 build is complete and tested on our side. It has not had an outside audit yet, and there is no launch date:
 v2 opens when it is ready, with small limits that rise through a public timelock.
@@ -99,7 +99,7 @@ What carries over from the design you may have read here before:
   of a liquidation stays with them instead of going to the fastest bot.
 - **Savings: sImdUSD.** Deposit imdUSD and earn a share of what borrowers pay.
 - **Positions that repay themselves.** Collateral that earns (staked ether, savings-vault stablecoins) has its yield
-  credited against the debt, less a 10% protocol fee.
+  credited against the debt, less a protocol fee.
 
 Gone from the core: the swarm-priced sIMD feeds, seats, stocks and every mechanism that only they needed. Those moved to
 spokes, below.
@@ -123,21 +123,20 @@ mints through the hub, and the hub holds the rules:
 
 The peg is the most important part of v2. It now has three layers, each a backstop for the one before.
 
-1. **The stable module, 1:1.** Bring USDC (USDS on Ethereum, USDG on Robinhood Chain) and receive imdUSD at $1 less at most
-   0.1%. Hand in imdUSD and receive the stable back, less 0.1% to 0.5%: the exit fee rises smoothly as the reserve is used,
-   so there is no cliff and no rush to be first. Minting stops if a stable's own price leaves $0.99-$1.01, so a depegged
-   stable cannot be swapped in at par. Exits are never paused.
-2. **The toll.** Our pool hook charges swaps that push the price away from $1: nothing extra inside $0.9975-$1.0025,
-   rising to 1.5% at 1% off the peg, and 5% rising to 20% below $0.99. Swaps toward $1 pay nothing extra. The hook can
-   no longer mint; it only charges.
+1. **The stable module, 1:1.** Bring USDC (USDS on Ethereum, USDG on Robinhood Chain) and receive imdUSD at $1, less a
+   small fee. Hand in imdUSD and receive the stable back, less a small exit fee that rises smoothly as the reserve is
+   used, so there is no cliff and no rush to be first. Minting stops if a stable's own price drifts from $1, so a
+   depegged stable cannot be swapped in at par. Exits are never paused.
+2. **The toll.** Our pool hook charges swaps that push the price away from $1: nothing extra close to the peg, a
+   charge that grows the further a swap pushes, and a steep one well below $1. Swaps toward $1 pay nothing extra. The
+   hook can no longer mint; it only charges.
 3. **Redemption.** Anyone can hand in imdUSD and receive $1 of blue-chip collateral from the lowest-rate loans, less a
-   fee from 0.5% that rises with use to at most 5%.
+   fee that rises with use and is capped.
 
 ![The three layers, on a price scale](figures/peg-layers.svg)
 
 The module's reserves sit in the stable itself, or in an approved savings vault for the same stable behind an idle
-buffer for exits. Its caps are set from replays of v1's real depeg days: on that data, a module seeded with about $25,000
-would have held a v1-sized depeg on its own.
+buffer for exits. Its caps are sized from replays of v1's real depeg days.
 
 ## The spokes
 
@@ -156,34 +155,27 @@ you.
 Stock tokens (index funds, large stocks, a T-bill fund) are lent against through Morpho markets on Robinhood Chain,
 funded by the hub and open to outside lenders, with our own price oracle. A loss in one market stays in that market.
 
-Stock prices need care outside market hours. Chainlink's feeds print around the clock on weekdays, but some overnight
-prints are wrong for a few minutes. Our oracle:
+In the regular session the oracle uses Chainlink's feed, and it never returns zero: on any doubt it refuses to answer,
+rather than letting anyone take collateral for nothing.
 
-- **In the regular session,** uses the feed.
-- **Other weekday hours,** uses the lower of the last hour's highest answer and the last regular close. A real overnight
-  fall is followed after an hour; a brief false dip is ignored; an overnight rise never adds borrowing power.
-- **Weekends and holidays,** gives no price: no new borrowing and no liquidation until the market is back.
-- **Never returns zero.** On any doubt it refuses to answer, rather than letting anyone take collateral for nothing.
-
-Some tickers start on regular-session hours only. Weekend prices come only for tickers with a feed we can trust over a
-weekend, and none qualifies yet.
-
-![When a stock token has a price (New York time)](figures/stock-week.svg)
+Stock tokens trade on chain around the clock, but their markets do not: prices thin out overnight, some overnight prints
+are briefly wrong, and nothing prints at weekends. We are considering several approaches to off-market hours, from
+pausing borrowing and liquidation until the market reopens to pricing those hours conservatively so loans stay usable,
+and will settle on one before stocks open.
 
 ### Fixed loans
 
 A loan with no price feed and no liquidation, for people who want to know exactly what happens:
 
-- **Borrow a fixed amount per sIMD for 14 days.** The amount is set by governance, far below the market price.
+- **Borrow a fixed amount per sIMD for a fixed term.** The amount is set by governance, far below the market price.
 - **Nothing can happen to your sIMD during the term.** No price move, no governance act and no other loan can touch it.
-- **Repay any time** and take all of it back. Extend in the last three days before the end, for a new fee, at the
-  price then in force.
-- **If you do not repay** by the end and a day of grace, your sIMD is sold at a price that starts high and falls. It sells
+- **Repay any time** and take all of it back. Extend shortly before the end, for a new fee, at the price then in force.
+- **If you do not repay** by the end and a short grace period, your sIMD is sold at a price that starts high and falls. It sells
   only until your debt is paid; the rest of your sIMD comes back to you, and you owe nothing more.
 - **One fee, up front.** No interest that grows.
 
-You get less than a normal sIMD loan, in exchange for certainty. The product is small by design: a daily limit, a limit
-between two weekly reviews of the price, and a cap.
+You get less than a normal sIMD loan, in exchange for certainty. The product is small by design: limits on how much can
+be lent per day and between two reviews of the price, and a cap.
 
 ![A fixed loan, end to end](figures/fixed-loans.svg)
 
@@ -194,21 +186,20 @@ Base it deploys with no markets, each one added later through the timelock; Ethe
 
 ## Three chains, one dollar
 
-imdUSD moves between chains over LayerZero through our own bridge: burned on one side, minted on the other. Every chain
-connects to Ethereum only: each route we open is one more path a forged message could mint through, so we keep them few.
+imdUSD moves between chains on LayerZero, as a standard OFT token: burned on one side, minted on the other. Messages
+travel on LayerZero's own network; the token's contract at each end is ours, with safety rails a standard OFT does not
+have. Every chain connects to Ethereum only: each route we open is one more path a forged message could mint through, so we keep them few.
 Between Base and Robinhood Chain the site routes through Across instead: imdUSD to USDC through Base's stable module,
 Across to USDG, and USDG to imdUSD through Robinhood Chain's module.
 
 ![Three chains, one dollar](figures/three-chains.svg)
 
-- **No owner and no guardian.** Routes, limits and security settings change only through the 48-hour timelock. The Safe
-  can pause a route, hold a suspicious message or void a forged one at once, and cannot reopen anything without the
-  timelock.
 - **Three verifiers on every message.** LayerZero Labs, Twinstake and P2P must all sign.
-- **A delay on large amounts.** On each route up to 2,500 imdUSD a day arrives at once; anything more is queued for 12 hours,
-  claimable by anyone after that, so the Safe has time to stop a forged message.
-- **Finality first.** A transfer from Base or Robinhood Chain to Ethereum waits until its batch is final on Ethereum,
-  about 30 minutes. Transfers out of Ethereum take about 3 minutes.
+- **A delay on large amounts.** A small daily amount arrives at once; anything larger is queued for long enough that the
+  Safe can stop a forged message, then anyone can claim it.
+- **The Safe can stop, but not loosen, at once.** It can pause a route, hold a suspicious message or void a forged one
+  immediately. Reopening a route or loosening any setting waits out the 48-hour timelock.
+- **Finality first.** A transfer into Ethereum waits until the other chain's batch is final on Ethereum.
 
 Adding a chain later needs no change to any deployed contract: a new deployment there and one new route on Ethereum,
 proposed through the timelock.
@@ -231,8 +222,8 @@ proposed through the timelock.
 - **The day-1 pieces** (hub, stable module, IMD house, Morpho lender, stock oracle, fixed loans, three-chain tooling) were
   each built against a written list of properties and threats first, with property and invariant tests, mutation testing
   and forks of the live chains.
-- **Over 1,500 contract tests,** plus about 280 for the keeper.
-- **An internal audit pass** on the integrated day-1 code is running now.
+- **Over 1,500 contract tests,** plus several hundred for the keeper.
+- **An internal audit pass** on the integrated day-1 code is done, and its findings are being fixed.
 
 Still to come: framed swarm audit panels on every new piece, and an outside audit of the core trust path is under
 consideration. v2 opens only after that.
@@ -248,7 +239,6 @@ None of these has a date.
 - **Private balances.** imdUSD, sImdUSD and their shares are made to fit existing shielded pools (Railgun first). It needs
   a legal read first.
 - **Liquid seats.** Deposit a seat with an operator who runs the worker, and hold a claim on its rewards.
-- **Weekend stock prices,** once a weekend feed has a long enough record to trust.
 - **Solana,** as a dollar you can hold and send there.
 
 ## One terminal
@@ -274,12 +264,12 @@ as imdUSD.
 | Minter hub | Built, tested |
 | Stable module and fee-only toll | Built, tested |
 | IMD house (sIMD and seats) | Built, from audited code |
-| Morpho lender and stock oracle | Built, tested against live Morpho on Robinhood Chain |
+| Morpho lender and stock oracle | Built, tested against live Morpho on Robinhood Chain; off-market hours being decided |
 | Fixed loans | Built, tested |
 | Bridge, three chains | Built; audited in earlier waves, multi-route changes not yet |
 | Deployment tooling for three chains | Built |
 | Keepers | Built and unit-tested; not yet run against a live chain |
-| Internal audit of the day-1 build | Running |
+| Internal audit of the day-1 build | Done; fixes in progress |
 | Swarm audit panels on the new pieces | Next |
 | Site, Move to v2 and Box with USDC | After the contracts |
 | Launch | When ready; no date |
@@ -305,6 +295,8 @@ $1 already do the job) and vote-escrow gauges (they need token emissions, and th
 
 ## Changelog
 
+- **2026-11-29** (later) Limits, fees and delays that governance can change are no longer quoted; the bridge is described as
+  LayerZero's OFT standard with our own safety rails; stock off-market hours are being decided.
 - **2026-11-29** The architecture changed: a blue-chip-only core, a minter hub with capped spokes, a 1:1 stable module,
   the IMD house for sIMD and seats, stock tokens on Morpho with our own oracle, fixed loans, and Base as a third chain
   from day one. Removed peg positions, the peg vault, the keeper's mint, the Allocator and the live redemption leg. No

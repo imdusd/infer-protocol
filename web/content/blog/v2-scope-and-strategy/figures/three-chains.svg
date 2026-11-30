@@ -33,15 +33,15 @@
 <rect x="258.6" y="58.0" width="162.9" height="20.0" rx="10" class="f-surface s-rule" stroke-width="1"/>
 <text x="340.0" y="71.6" font-size="10.5" class="ff-mono f-muted" text-anchor="middle">via Across: USDC ↔ USDG</text>
 <line x1="24.0" y1="330.0" x2="224.0" y2="330.0" class="s-rule" stroke-width="1"/>
-<text x="24.0" y="362.0" font-size="24" class="ff-serif f-text" text-anchor="start" font-weight="600">2,500</text>
-<text x="24.0" y="384.0" font-size="11" class="ff-mono f-muted" text-anchor="start">imdUSD a day per route</text>
-<text x="24.0" y="400.0" font-size="11" class="ff-mono f-muted" text-anchor="start">arrives at once</text>
+<text x="24.0" y="362.0" font-size="24" class="ff-serif f-text" text-anchor="start" font-weight="600">3 verifiers</text>
+<text x="24.0" y="384.0" font-size="11" class="ff-mono f-muted" text-anchor="start">sign every message</text>
+<text x="24.0" y="400.0" font-size="11" class="ff-mono f-muted" text-anchor="start">on every route</text>
 <line x1="242.0" y1="330.0" x2="442.0" y2="330.0" class="s-rule" stroke-width="1"/>
-<text x="242.0" y="362.0" font-size="24" class="ff-serif f-text" text-anchor="start" font-weight="600">12 h</text>
-<text x="242.0" y="384.0" font-size="11" class="ff-mono f-muted" text-anchor="start">wait for anything</text>
-<text x="242.0" y="400.0" font-size="11" class="ff-mono f-muted" text-anchor="start">above that</text>
+<text x="242.0" y="362.0" font-size="24" class="ff-serif f-text" text-anchor="start" font-weight="600">Queued</text>
+<text x="242.0" y="384.0" font-size="11" class="ff-mono f-muted" text-anchor="start">large transfers wait,</text>
+<text x="242.0" y="400.0" font-size="11" class="ff-mono f-muted" text-anchor="start">so a forgery can be stopped</text>
 <line x1="460.0" y1="330.0" x2="660.0" y2="330.0" class="s-rule" stroke-width="1"/>
-<text x="460.0" y="362.0" font-size="24" class="ff-serif f-text" text-anchor="start" font-weight="600">~30 min</text>
-<text x="460.0" y="384.0" font-size="11" class="ff-mono f-muted" text-anchor="start">into Ethereum,</text>
-<text x="460.0" y="400.0" font-size="11" class="ff-mono f-muted" text-anchor="start">after finality</text>
+<text x="460.0" y="362.0" font-size="24" class="ff-serif f-text" text-anchor="start" font-weight="600">Final</text>
+<text x="460.0" y="384.0" font-size="11" class="ff-mono f-muted" text-anchor="start">into Ethereum only</text>
+<text x="460.0" y="400.0" font-size="11" class="ff-mono f-muted" text-anchor="start">once the batch is final</text>
 </svg>
