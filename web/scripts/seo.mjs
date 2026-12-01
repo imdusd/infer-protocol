@@ -16,6 +16,10 @@ export const LAUNCHED = "2026-10-11";
  * imdusd.com, infer and blog; whitepaper/stage.mjs for the paper), proving the site may submit its own URLs.
  */
 export const INDEXNOW_KEY = "3ed6b1d35af2ae2df74be2ac02925201";
+// Bing Webmaster Tools verification (one code per account, same for every site). Each site serves it as
+// /BingSiteAuth.xml (web/public, and whitepaper/stage.mjs). Removing it un-verifies the sites in Bing.
+export const BING_SITE_AUTH = "1A2D4D8BF4BD6579635DF60FDE17F2DD";
+export const bingSiteAuthXml = () => `<?xml version="1.0"?>\n<users>\n\t<user>${BING_SITE_AUTH}</user>\n</users>\n`;
 export const IMDUSD = "0x61aAF8a992A3143e2B0C9cB0030b9fE702854a25";
 export const VAULT = "0x0b69F8DA8D8cE521d74Ea69a7A3475B77302EF82";
 
