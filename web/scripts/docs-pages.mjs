@@ -411,7 +411,7 @@ export function renderDocs({ outDir, contentDir, terminal, site }) {
   if (site) {
     // Every public page but the redacted one, which is not for crawlers until it has content.
     const urls = [
-      ...["", ...(terminal ? ["stats/"] : []), "build/", "links/", "docs/"].map((u) => urlEntry(`${site}/${u}`)),
+      ...["", ...(terminal ? ["terminal/", "stats/"] : []), "build/", "links/", "docs/"].map((u) => urlEntry(`${site}/${u}`)),
       ...pages
         .filter((p) => !(redact && REDACT_WHOLE.has(p.file)))
         .map((p) => urlEntry(`${site}/${p.dir}/`, changedOn(resolve(contentDir, p.file)))),

@@ -227,7 +227,7 @@ function publicSite(): Plugin {
         writeFileSync(
           terminal,
           withSummary(
-            app.replace("</head>", `${socialTags(SITE, `${SITE}/terminal/`, "imdUSD Terminal", appAbout, { type: "website" })}</head>`),
+            app.replace("</head>", `${socialTags(SITE, `${SITE}/terminal/`, "imdUSD Terminal: borrow, redeem and govern the stablecoin", appAbout, { type: "website" })}</head>`),
             headingOnly("imdUSD terminal"),
           ),
         );
