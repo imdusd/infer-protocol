@@ -25,7 +25,7 @@ panel agreed on, and the contract checks the answer before any feed moves.
 - **The question is fixed.** Each feed accepts answers to its own question only, and rebuilds the question's hash on
   chain for every update.
 - **The panel is large.** Each price request asks for 100 agents with a quorum of 67. The contract refuses any answer
-  from a panel smaller than 25 or with fewer than 15 agreeing.
+  from a panel smaller than 100, or with fewer than 51 agreeing (67 on the two price feeds).
 - **No key sets a price.** Anyone can submit a signed answer; the feed accepts it only if every check passes: the
   signature, the question, the panel, freshness and order, and a bound on how far one update can move the price.
 - **Two prices must agree.** A window median and a last-block spot price are attested separately. If they differ by
