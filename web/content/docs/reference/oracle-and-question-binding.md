@@ -52,7 +52,7 @@ OracleAttestation(bytes32 requestId,uint256 chainId,bytes32 questionHash,uint8 a
 
 The signature must be 65 bytes in standard form and recover to the feed's `attester`. It is one signature from the service, not a signature from each panel member.
 
-Panel floors are written into the contract: `panelSize` must be at least 25 (`MIN_PANEL_SIZE`), and `agreed` at least 15 (`MIN_AGREED`) and no more than `panelSize`. `quorum` is signed but not checked, so no percentage of the panel is enforced, only these two counts.
+Panel floors are written into the contract: `panelSize` must be at least 100 (`MIN_PANEL_SIZE`), and `agreed` at least `minAgreed()` and no more than `panelSize`. `minAgreed()` is 51 (`MIN_AGREED`, a strict majority of 100) by default; `PriceFeed` and `SpotFeed` raise it to 67, two thirds, because their answer is a deterministic read of the chain that honest members agree on exactly. A feed may demand more than 51, never less. `quorum` is signed but not checked, so no percentage of the panel is enforced, only these two counts.
 
 ## Question binding
 

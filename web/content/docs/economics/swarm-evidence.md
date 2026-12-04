@@ -27,7 +27,7 @@ When a feed accepts an update, the contract has confirmed that:
 
 - the oracle service's key signed it, for this feed on this chain;
 - it answers this feed's own question for that block window, and no other;
-- the service reported a panel of at least 25 agents with at least 15 agreeing;
+- the service reported a panel of at least 100 agents with at least 51 agreeing (67 for the two IMD price feeds, price and spot);
 - the window is newer than the last accepted one and the answer is recent.
 
 ## What it does not prove
