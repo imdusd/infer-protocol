@@ -30,7 +30,7 @@ import { DayBars, FlowBars, HBars, PEG_CHART_W, PegChart, pegChartHeight, RESILI
 import { loadConfig, pointsConfig, type Runtime } from "./config";
 import { ensName, useEns } from "./ens";
 import { describePending } from "./governance";
-import { loanBook, type History } from "./history";
+import { indexOnly, loanBook, type History } from "./history";
 import { everyVisible } from "./infer/visible";
 import { useMarket } from "./market";
 import { message } from "./math";
@@ -328,6 +328,7 @@ export function Analytics() {
 
 /** Where the loan book's history came from: the public index (imdusd.com/api/v1) up to a block, or the chain. */
 export function historyNote(h: History): string {
+  if (indexOnly(h)) return `history via index only, through block ${h.through.toLocaleString("en-US")} (chain unreadable)`;
   return h.source === "Index" && h.index !== undefined ? `history via index, through block ${h.index.toLocaleString("en-US")}` : "history via chain";
 }
 

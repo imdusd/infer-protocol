@@ -6,6 +6,7 @@ import { formatUnits, maxUint256 } from "viem";
 import type { Runtime } from "./config";
 import { shownEarnLine, type Snapshot } from "./state";
 import {
+  indexOnly,
   loanBook,
   cadence,
   positionName,
@@ -539,7 +540,7 @@ function LoanFeed({
       </ul>
       <div className="loan-coverage">
         <span>
-          {coverage.source === "Index" && coverage.index !== undefined ? `Index to ${coverage.index} + RPC` : coverage.source} · blocks {coverage.from.toString()}–
+          {indexOnly(coverage) ? `Index only (chain unreadable)` : coverage.source === "Index" && coverage.index !== undefined ? `Index to ${coverage.index} + RPC` : coverage.source} · blocks {coverage.from.toString()}–
           {coverage.through.toString()} · {shown.length}/{positions.length}
         </span>
         <Info

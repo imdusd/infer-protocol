@@ -8,7 +8,7 @@ import {
 import { ours } from "./names";
 import { historyConfig, type Runtime, type Target } from "./config";
 import { read, type Snapshot } from "./state";
-import { indexView, tailFrom } from "./history-index";
+import { indexView, tailFrom, type IndexView } from "./history-index";
 
 export type ChainLog = {
   address: Address;
@@ -25,7 +25,10 @@ export type History = {
   source: "RPC" | "Blockscout" | "Index";
   /** When the public index (history-index.ts) served the history up to here: its `through`. */
   index?: bigint;
+  /** The index alone, the chain after it unread (RPC and Blockscout both failed): `through` is below the head asked for. */
+  indexOnly?: true;
 };
+export const indexOnly = (h: History) => h.indexOnly === true;
 export type Loan = {
   owner: Address;
   collateral: bigint;
@@ -52,28 +55,34 @@ function normalize(log: any, target: Address): ChainLog {
     address.toLowerCase() !== target.toLowerCase()
   )
     throw Error("Log address mismatch");
+  // Three shapes reach here: eth_getLogs (viem: bigint block, number index), the public index (hex strings) and
+  // Blockscout (block_number, index, transaction_hash, topics padded with null). All become the same ChainLog, hex
+  // lowercased, so a log read from one source and again from another is one log (key()) and decodes the same.
   const topics = log.topics?.filter((t: unknown) => t !== null);
   const blockNumber = BigInt(log.blockNumber ?? log.block_number);
   const logIndex = Number(log.logIndex ?? log.index);
   const transactionHash = log.transactionHash ?? log.transaction_hash;
-  if (
-    !Number.isSafeInteger(logIndex) ||
-    logIndex < 0 ||
-    blockNumber < 0n ||
-    !/^0x[\da-f]{64}$/i.test(transactionHash) ||
-    !/^0x([\da-f]{2})*$/i.test(log.data) ||
-    !Array.isArray(topics) ||
-    !topics.length ||
-    !topics.every((t) => /^0x[\da-f]{64}$/i.test(t))
-  )
-    throw Error("Malformed history log");
+  const why =
+    !Number.isSafeInteger(logIndex) || logIndex < 0
+      ? "log index"
+      : blockNumber < 0n
+        ? "block number"
+        : typeof transactionHash !== "string" || !/^0x[\da-f]{64}$/i.test(transactionHash)
+          ? "transaction hash"
+          : typeof log.data !== "string" || !/^0x([\da-f]{2})*$/i.test(log.data)
+            ? "data"
+            : !Array.isArray(topics) || !topics.length || !topics.every((t) => typeof t === "string" && /^0x[\da-f]{64}$/i.test(t))
+              ? "topics"
+              : undefined;
+  // The transaction hash is not optional: it is the log's identity (key()) and pairs a feed's value with its acceptance.
+  if (why) throw Error(`Malformed history log (${why})`);
   return {
     address: getAddress(address),
     blockNumber,
-    transactionHash,
+    transactionHash: transactionHash.toLowerCase() as Hex,
     logIndex,
-    topics: topics as [Hex, ...Hex[]],
-    data: log.data,
+    topics: topics.map((t: string) => t.toLowerCase()) as [Hex, ...Hex[]],
+    data: log.data.toLowerCase() as Hex,
   };
 }
 async function explorer(r: Runtime, path: string) {
@@ -155,7 +164,13 @@ export async function explorerLogs(
     const body = await explorer(r, `addresses/${t.address}/logs${query}`);
     if (!Array.isArray(body.items) || !("next_page_params" in body))
       throw Error("Incomplete Blockscout response");
-    const batch = body.items.map((item: unknown) => normalize(item, t.address));
+    let batch: ChainLog[];
+    try {
+      batch = body.items.map((item: unknown) => normalize(item, t.address));
+    } catch (e) {
+      // Seen 2026-12-04: a degraded Blockscout answered 200 with transaction_hash "" on some logs.
+      throw Error(`Blockscout returned a bad log: ${e instanceof Error ? e.message : e}`);
+    }
     logs.push(
       ...batch.filter(
         (l: ChainLog) => l.blockNumber >= from && l.blockNumber <= to,
@@ -316,9 +331,9 @@ async function rpcRange(
   return { logs, source: "RPC" };
 }
 /**
- * The range from the public history index up to its `through` − 12 and the chain after that, or undefined when the
- * index is not usable here (history-index.ts) or would add nothing (a refresh inside the chain's tail). Only for the
- * deployment's history group, and only when the index holds every contract in it.
+ * The range from the public history index up to its `through` − 12 and the chain after that (chainTail), or undefined
+ * when the index is not usable here (history-index.ts). Only for the deployment's history group, and only when the
+ * index holds every contract in it.
  */
 async function fromIndex(
   r: Runtime,
@@ -331,14 +346,70 @@ async function fromIndex(
   const view = await indexView(r, to);
   if (!view || !addresses.every((a) => view.addresses.has(a))) return undefined;
   const tail = tailFrom(view);
-  if (from >= tail) return undefined;
   const own = t.address.toLowerCase();
-  const indexed = view.logs
+  const indexed = from < tail ? indexedLogs(view, t, from, tail - 1n < to ? tail - 1n : to) : [];
+  // A refresh inside the tail reads only the chain, still checked against the index (an empty tail is normal).
+  const chainFrom = from > tail ? from : tail;
+  const recent =
+    to >= chainFrom
+      ? ((await chainTail(r, view, addresses, tail, to)).get(own) ?? []).filter((l) => l.blockNumber >= chainFrom && l.blockNumber <= to)
+      : [];
+  return { logs: [...indexed, ...recent], source: "Index", index: view.through };
+}
+const indexedLogs = (view: IndexView, t: Target, from: bigint, to: bigint) => {
+  const own = t.address.toLowerCase();
+  return view.logs
     .filter((l) => l.address === own)
     .map((l) => normalize(l, t.address))
-    .filter((l) => l.blockNumber >= from && l.blockNumber < tail);
-  const recent = to >= tail ? (await rpcRange(r, t, tail, to)).logs : [];
-  return { logs: [...indexed, ...recent], source: "Index", index: view.through };
+    .filter((l) => l.blockNumber >= from && l.blockNumber <= to);
+};
+/** One eth_getLogs must stay under /rpc's span cap (worker/rpc.js MAX_LOG_SPAN, 10,000). */
+const TAIL_SPAN = 9_000n;
+/**
+ * The group's logs in [tail, to] from the chain, verified against the index. An empty answer is normal for a quiet
+ * tail (the contracts can go hours without a log), so emptiness cannot be refused as the aligned windows refuse it;
+ * instead the read starts at the group's last indexed log, so a provider that silently answers [] or drops logs is
+ * caught: the answer must hold exactly the logs the index holds from there to the tail. Throws when it does not, or
+ * when the last indexed log is too far back for one request (the aligned chain path then runs as before).
+ */
+async function chainTail(r: Runtime, view: IndexView, addresses: string[], tail: bigint, to: bigint): Promise<Split> {
+  const group = new Set(addresses);
+  const known = view.logs.filter((l) => group.has(l.address) && BigInt(l.blockNumber) < tail);
+  const last = known.at(-1);
+  if (!last) throw Error("No indexed log to verify the chain's tail against");
+  const anchor = BigInt(last.blockNumber);
+  if (to - anchor >= TAIL_SPAN) throw Error("The last indexed log is too far back to verify the chain's tail");
+  const split = await readWindow(r, addresses, [anchor, to], to);
+  const got = new Map(
+    [...split.values()]
+      .flat()
+      .filter((l) => l.blockNumber < tail)
+      .map((l) => [key(l), l]),
+  );
+  const want = known.filter((l) => BigInt(l.blockNumber) >= anchor).map((l) => normalize(l, l.address as Address));
+  const same = (a: ChainLog, b?: ChainLog) => !!b && a.data === b.data && a.topics.join() === b.topics.join() && a.address === b.address;
+  if (got.size !== want.length || !want.every((l) => same(l, got.get(key(l)))))
+    throw Error("The chain's tail does not match the index");
+  return split;
+}
+/**
+ * Last resort when the chain path and Blockscout both failed: the index alone, through its `through` − 12 (never
+ * claimed as the head: History.through says where it stops, indexOnly() names it). Undefined when the index is not
+ * usable here or holds nothing new for this read.
+ */
+async function fromIndexOnly(
+  r: Runtime,
+  t: Target,
+  from: bigint,
+  head: bigint,
+): Promise<{ logs: ChainLog[]; source: "Index"; index: bigint; through: bigint } | undefined> {
+  const addresses = groupOf(r, t.address);
+  if (addresses.length < 2) return undefined;
+  const view = await indexView(r, head);
+  if (!view || !addresses.every((a) => view.addresses.has(a))) return undefined;
+  const last = tailFrom(view) - 1n < head ? tailFrom(view) - 1n : head;
+  if (from > last) return undefined;
+  return { logs: indexedLogs(view, t, from, last), source: "Index", index: view.through, through: last };
 }
 async function fromExplorer(r: Runtime, t: Target, from: bigint, to: bigint): Promise<{ logs: ChainLog[]; source: History["source"] }> {
   const logs = await explorerLogs(r, t, from, to);
@@ -419,6 +490,8 @@ async function readHistory(
     old && head >= old.through ? (overlap > from ? overlap : from) : from;
   let next: Awaited<ReturnType<typeof rangeLogs>> & { index?: bigint };
   let kept = old?.logs.filter((l) => l.blockNumber < start) ?? [];
+  let through = head;
+  let partial = false;
   try {
     // The public index first (verified by infer-ops against the chain; an empty contract there is believed), then the
     // chain as before: any failure of the index path is silent and the chain path runs whole.
@@ -433,8 +506,18 @@ async function readHistory(
     // Blockscout pages the contract's whole history whatever the range, so the fallback takes all of it: a refresh
     // range with no log of this contract (normal in a group) is then not mistaken for a refused read, and an empty
     // whole history still fails as unknown.
-    next = await fromExplorer(r, t, from, head);
-    kept = [];
+    try {
+      next = await fromExplorer(r, t, from, head);
+      kept = [];
+    } catch (e) {
+      // Blockscout down (it answers 500/503 for minutes at a time) or serving bad logs: the index alone, up to its
+      // verified end, says so (through below the head) rather than failing the whole history.
+      const alone = await fromIndexOnly(r, t, start, head);
+      if (!alone) throw e;
+      next = alone;
+      through = alone.through;
+      partial = true;
+    }
   }
   const combined = [...kept, ...next.logs];
   const logs = [...new Map(combined.map((l) => [key(l), l])).values()].sort(
@@ -448,7 +531,7 @@ async function readHistory(
   // A refresh that read only the chain's tail on top of indexed history still says where its history came from.
   const viaIndex = next.source === "Index" || (next.source === "RPC" && old?.source === "Index");
   const result: History = viaIndex
-    ? { logs, from, through: head, source: "Index", index: next.index ?? old?.index }
+    ? { logs, from, through, source: "Index", index: next.index ?? old?.index, ...(partial ? { indexOnly: true as const } : {}) }
     : { logs, from, through: head, source: next.source };
   map.set(t.address, result);
   save(r, t.address, result);

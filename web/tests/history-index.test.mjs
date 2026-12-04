@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 import { handleHistoryApi } from "../worker/history-api.js";
+import { encodeAbiParameters, encodeEventTopics, getAddress } from "viem";
 
 const scratch = new URL("../../test/scratch/history-index-module.mjs", import.meta.url);
 await mkdir(new URL(".", scratch), { recursive: true });
@@ -49,14 +50,29 @@ const T = SPEC.pegPool.topics;
 const PM = SPEC.pegPool.poolManager;
 const POSM = SPEC.pegPool.positionManager;
 
-/** One synthetic chain: logs of every history contract, the peg pool and one position NFT, up to HEAD. */
-function chain() {
+const PRICE_ABI = JSON.parse(await readFile(new URL("../public/abi/PriceFeed.json", import.meta.url), "utf8"));
+const priceT = { address: SPEC.history.priceFeed, abi: PRICE_ABI };
+/**
+ * One synthetic chain: logs of every history contract, the peg pool and one position NFT, up to HEAD. `quiet`: the
+ * history contracts' last log is QUIET blocks before the head (none in the tail or the open window, as on mainnet
+ * when the feeds pause). `points`: the price feed's logs are real ValueUpdated + AttestationAccepted pairs.
+ */
+const QUIET = 3_000;
+function chain({ quiet = false, points = false } = {}) {
   const out = [];
-  const add = (address, block, topics, data = "0x") => out.push({ address, topics, data, blockNumber: `0x${block.toString(16)}`, logIndex: `0x${(out.length % 9).toString(16)}`, transactionHash: h32(block * 100 + out.length) });
+  const add = (address, block, topics, data = "0x", logIndex = out.length % 9, tx = h32(block * 100 + out.length)) =>
+    out.push({ address, topics, data, blockNumber: `0x${block.toString(16)}`, logIndex: `0x${logIndex.toString(16)}`, transactionHash: tx });
+  const end = quiet ? HEAD - QUIET : HEAD;
   GROUP.forEach((a, k) => {
     if (a === SPEC.history.workOracle) return; // one contract with no logs at all
-    for (let b = F + 5 + k; b <= HEAD; b += 4_321) add(a, b, [h32(0xe0 + k)], `0x${word(b)}`);
-    add(a, HEAD - 3, [h32(0xe0 + k)]); // inside the chain's tail
+    for (let b = F + 5 + k; b <= end; b += 4_321) {
+      if (points && a === SPEC.history.priceFeed) {
+        const tx = h32(b * 100 + 77);
+        add(a, b, encodeEventTopics({ abi: PRICE_ABI, eventName: "ValueUpdated" }), encodeAbiParameters([{ type: "uint256" }, { type: "uint64" }], [BigInt(b) * 10n ** 12n, BigInt(b)]), 1, tx);
+        add(a, b, encodeEventTopics({ abi: PRICE_ABI, eventName: "AttestationAccepted", args: { requestId: h32(b) } }), `0x${word(b + 1)}`, 2, tx);
+      } else add(a, b, [h32(0xe0 + k)], `0x${word(b)}`);
+    }
+    if (!quiet) add(a, HEAD - 3, [h32(0xe0 + k)]); // inside the chain's tail
   });
   const P = SPEC.pegPool.fromBlock;
   add(PM, P, [T.initialize, SPEC.pegPool.poolId], `0x${word(0)}${word(0)}${word(0)}${word(0)}${word(-276325)}`);
@@ -71,25 +87,36 @@ const LOGS = chain();
 const inRange = (l, a, b) => BigInt(l.blockNumber) >= BigInt(a) && BigInt(l.blockNumber) <= BigInt(b);
 const matches = (l, p) => [p.address].flat().map((x) => x.toLowerCase()).includes(l.address) && (p.topics ?? []).every((t, k) => t == null || [t].flat().includes(l.topics[k]));
 
-function indexDb({ through = THROUGH, unverified } = {}) {
+function indexDb({ through = THROUGH, unverified, logs = LOGS } = {}) {
   const raw = new DatabaseSync(":memory:");
   raw.exec(SCHEMA);
   const ins = raw.prepare("INSERT INTO logs (address, block_number, log_index, tx_hash, block_time, topic0, topic1, topic2, topic3, data) VALUES (?,?,?,?,?,?,?,?,?,?)");
-  for (const l of LOGS) if (BigInt(l.blockNumber) <= BigInt(through)) ins.run(l.address, Number(BigInt(l.blockNumber)), Number(BigInt(l.logIndex)), l.transactionHash, 1, l.topics[0] ?? null, l.topics[1] ?? null, l.topics[2] ?? null, l.topics[3] ?? null, l.data);
+  for (const l of logs) if (BigInt(l.blockNumber) <= BigInt(through)) ins.run(l.address, Number(BigInt(l.blockNumber)), Number(BigInt(l.logIndex)), l.transactionHash, 1, l.topics[0] ?? null, l.topics[1] ?? null, l.topics[2] ?? null, l.topics[3] ?? null, l.data);
   raw.prepare("INSERT INTO meta VALUES ('through', ?)").run(String(through));
   if (unverified) raw.prepare("INSERT INTO meta VALUES ('unverified', ?)").run(JSON.stringify(unverified));
   const make = (text, args = []) => ({ bind: (...a) => make(text, a), all: async () => ({ results: raw.prepare(text).all(...args) }) });
   return { prepare: (t) => make(t) };
 }
 
-/** A runtime whose chain is LOGS, recording every eth_getLogs; fetch routes /api/v1 to the real handler. */
-function setup({ host = "imdusd.com", db = indexDb(), api } = {}) {
+/**
+ * A runtime whose chain is `logs` (LOGS), recording every eth_getLogs; fetch routes /api/v1 to the real handler.
+ * `rpc: "empty"` is a provider that silently answers [] to every range; `viem` answers in viem's shape (bigint
+ * block, number index) as the real client does. `blockscout(u)` answers eth.blockscout.com; without it any explorer
+ * request fails the test's read (counted in `explorerCalls`).
+ */
+function setup({ host = "imdusd.com", logs = LOGS, db = indexDb({ logs }), api, rpc, viem = false, blockscout } = {}) {
   const ranges = [];
   const apiCalls = [];
+  const explorerCalls = [];
   globalThis.location = { hostname: host, origin: `https://${host}` };
   globalThis.localStorage = { getItem: () => null, setItem: () => {} };
   globalThis.fetch = async (url) => {
     const u = new URL(String(url));
+    if (u.hostname.endsWith("blockscout.com")) {
+      explorerCalls.push(u.pathname + u.search);
+      if (blockscout) return blockscout(u);
+      throw Error(`unexpected explorer fetch ${url}`);
+    }
     if (!u.pathname.startsWith("/api/v1/")) throw Error(`unexpected fetch ${url}`);
     apiCalls.push(u.pathname + u.search);
     if (api) return api(u);
@@ -97,7 +124,9 @@ function setup({ host = "imdusd.com", db = indexDb(), api } = {}) {
   };
   const getLogs = async (p) => {
     ranges.push([Number(p.fromBlock), Number(p.toBlock)]);
-    return LOGS.filter((l) => inRange(l, p.fromBlock, p.toBlock) && matches(l, p));
+    if (rpc === "empty") return [];
+    const got = logs.filter((l) => inRange(l, p.fromBlock, p.toBlock) && matches(l, p));
+    return viem ? got.map((l) => ({ ...l, blockNumber: BigInt(l.blockNumber), logIndex: Number(BigInt(l.logIndex)), removed: false })) : got;
   };
   const client = {
     getLogs,
@@ -108,8 +137,28 @@ function setup({ host = "imdusd.com", db = indexDb(), api } = {}) {
   };
   const r = { config: { chainId: 1, launchId: SPEC.launchId }, client };
   M.historyGroup(r, GROUP);
-  return { r, ranges, apiCalls };
+  return { r, ranges, apiCalls, explorerCalls };
 }
+/** Blockscout's v2 address-logs answer for `logs`: newest first, one page, its own field names, checksummed address,
+ * topics padded with null, upper-case hex in the transaction hash (normalize() must not care). `bad` edits each item. */
+const blockscoutFrom = (logs, bad = (x) => x) => (u) => {
+  const m = u.pathname.match(/addresses\/(0x[0-9a-fA-F]{40})\/logs$/);
+  if (!m) return new Response("not found", { status: 404 });
+  const items = logs
+    .filter((l) => l.address === m[1].toLowerCase())
+    .map((l) => ({
+      address: { hash: getAddress(l.address), is_contract: true },
+      block_number: Number(BigInt(l.blockNumber)),
+      index: Number(BigInt(l.logIndex)),
+      transaction_hash: "0x" + l.transactionHash.slice(2).toUpperCase(),
+      data: l.data,
+      topics: [...l.topics, null, null, null, null].slice(0, 4),
+      decoded: null,
+    }))
+    .reverse()
+    .map(bad);
+  return Response.json({ items, next_page_params: null });
+};
 const vault = { address: SPEC.history.vault, abi: [] };
 const oracle = { address: SPEC.history.workOracle, abi: [] };
 const keys = (logs) => logs.map((l) => `${BigInt(l.blockNumber)}:${Number(BigInt(l.logIndex))}`);
@@ -192,4 +241,72 @@ test("peg pool: logs and position transfers from the index, the chain only for t
   assert.equal(viaIndex.nft.length, 2, "the mint and the later move");
   assert.ok(viaIndex.pool.some((l) => l.topics[0] === T.initialize));
   assert.ok(a.ranges.length < b.ranges.length / 3, `${a.ranges.length} vs ${b.ranges.length} chain reads`);
+});
+
+test("a quiet tail (no log since well before the index's end) is read once from the last indexed log and believed", async () => {
+  // Mainnet 2026-12-04: no history-group log in the last ~4,000 blocks, so the open RPC window was empty, "unverified",
+  // and the index path was dropped for the whole chain path and then Blockscout (which was answering 500).
+  const logs = chain({ quiet: true });
+  const s = setup({ logs });
+  const h = await M.history(s.r, vault, BigInt(HEAD));
+  assert.equal(h.source, "Index");
+  assert.equal(h.through, BigInt(HEAD));
+  assert.deepEqual(keys(h.logs), keys(logs.filter((l) => l.address === SPEC.history.vault)));
+  assert.ok(!M.indexOnly(h), "the chain's tail was read: not index only");
+  assert.deepEqual(s.explorerCalls, [], "Blockscout is never asked");
+  const group = new Set(GROUP);
+  const anchor = Math.max(...logs.filter((l) => group.has(l.address) && BigInt(l.blockNumber) <= BigInt(THROUGH - 12)).map((l) => Number(BigInt(l.blockNumber))));
+  assert.deepEqual(s.ranges, [[anchor, HEAD]], "one chain read, from the group's last indexed log to the head");
+  // Every other contract of the group shares that read, and a refresh inside the tail still checks against the index.
+  await M.history(s.r, { address: SPEC.history.treasury, abi: [] }, BigInt(HEAD));
+  assert.equal(s.ranges.length, 1);
+  const again = await M.history(s.r, vault, BigInt(HEAD + 5));
+  assert.equal(again.source, "Index");
+  assert.equal(again.through, BigInt(HEAD + 5));
+  assert.deepEqual(s.explorerCalls, []);
+});
+
+test("a provider that silently answers [] for the tail is caught, and with Blockscout down the index alone is shown to its end", async () => {
+  const logs = chain({ quiet: true });
+  const s = setup({ logs, rpc: "empty", blockscout: () => new Response("busy", { status: 500 }) });
+  const h = await M.history(s.r, vault, BigInt(HEAD));
+  assert.ok(s.explorerCalls.length >= 1, "Blockscout was tried first");
+  assert.equal(h.source, "Index");
+  assert.equal(h.through, BigInt(THROUGH - 12), "never claimed past the index's verified end");
+  assert.equal(h.index, BigInt(THROUGH));
+  assert.ok(M.indexOnly(h));
+  assert.deepEqual(keys(h.logs), keys(logs.filter((l) => l.address === SPEC.history.vault && BigInt(l.blockNumber) <= BigInt(THROUGH - 12))));
+  // The chain tail disagreeing with the index (it answered [] where the index holds the anchor) is the same case.
+  const busy = setup({ rpc: "empty", blockscout: () => new Response("busy", { status: 503 }) });
+  const b = await M.history(busy.r, vault, BigInt(HEAD));
+  assert.ok(M.indexOnly(b));
+});
+
+test("Blockscout's bad logs (empty transaction hash, seen 2026-12-04) are named as Blockscout's, and the index stands in", async () => {
+  const noHash = blockscoutFrom(LOGS, (item) => ({ ...item, transaction_hash: "" }));
+  const off = setup({ host: "localhost", rpc: "empty", blockscout: noHash });
+  await assert.rejects(M.history(off.r, vault, BigInt(HEAD)), /Blockscout returned a bad log: Malformed history log \(transaction hash\)/);
+  const on = setup({ rpc: "empty", blockscout: noHash });
+  const h = await M.history(on.r, vault, BigInt(HEAD));
+  assert.ok(M.indexOnly(h));
+  assert.ok(h.logs.length > 0);
+});
+
+test("the same logs from the index, the RPC and Blockscout normalize and decode identically", async () => {
+  const logs = chain({ points: true });
+  // One at a time: setup() replaces the globals (location, fetch) each runtime reads.
+  const hi = await M.history(setup({ logs, viem: true }).r, priceT, BigInt(HEAD));
+  const hr = await M.history(setup({ logs, host: "localhost", viem: true }).r, priceT, BigInt(HEAD));
+  const hb = await M.history(setup({ logs, host: "localhost", rpc: "empty", blockscout: blockscoutFrom(logs) }).r, priceT, BigInt(HEAD));
+  assert.deepEqual([hi.source, hr.source, hb.source], ["Index", "RPC", "Blockscout"]);
+  assert.ok(hi.logs.length > 20);
+  assert.deepEqual(hi.logs, hr.logs);
+  assert.deepEqual(hr.logs, hb.logs);
+  const pi = M.acceptedPoints(priceT, hi.logs);
+  assert.ok(pi.length > 10, "the pairs decode to accepted points");
+  assert.deepEqual(pi, M.acceptedPoints(priceT, hr.logs));
+  assert.deepEqual(pi, M.acceptedPoints(priceT, hb.logs));
+  // One source's history refreshed from another keeps each log once (the keys agree whatever the source's hex case).
+  assert.equal(new Set(hb.logs.map((l) => `${l.transactionHash}:${l.logIndex}`)).size, hb.logs.length);
+  assert.ok(hb.logs.every((l) => l.transactionHash === l.transactionHash.toLowerCase()));
 });
