@@ -2,9 +2,21 @@
 // imdUSD v1 vault since launch. X shows it live inside a post in a 600 × 400 frame; it also has to work at
 // 480 × 480 and on a phone. Its own look, not the site's: one dark gold terminal on a drifting field of gold dust,
 // a music loop behind a sound toggle (off until tapped), and one mark, INFER's, in gold, linking to the stats page.
+// It opens on the bare prompt (no hint: the blinking cursor is the invitation): the data is read in the background at once, and shown only when the viewer runs the
+// command (Enter, Space, or a tap anywhere on the terminal), as a short terminal sequence (~1 s; instant under
+// prefers-reduced-motion). Once run it stays run. The music is never tied to the run.
 // Data: deposits-data.ts (the public history index + two eth_calls). Inside a frame every link opens a new tab
 // rather than navigating X's iframe; the Worker (worker/index.js) lets x.com frame this route and no other.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 import favicon from "../public/favicon.svg?raw";
 import "./deposits.css";
 import { readCollateral, shares, windowOf, type Collateral, type Point } from "./deposits-data";
@@ -29,6 +41,12 @@ const day = (t: number) => new Date(t * 1000).toISOString().slice(5, 10).replace
 const stamp = (t: number) => new Date(t * 1000).toISOString().replace("T", " ").slice(0, 16) + " UTC";
 
 type Load = { state: "loading" } | { state: "ready"; data: Collateral } | { state: "failed"; error: string };
+/** idle: the bare prompt; running: the output lines, waiting for the data if it is not in yet; done: the readout. */
+type Phase = "idle" | "running" | "done";
+const reducedMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const VAULT_SHORT = "0x0b69…EF82";
+/** A click on these is theirs (the mark, the sound, the ranges, the link), never a run. */
+const OWN_CLICK = "a, button, .cc-plot";
 
 export function Deposits() {
   const [load, setLoad] = useState<Load>({ state: "loading" });
@@ -43,7 +61,9 @@ export function Deposits() {
       setLoad({ state: "ready", data });
     } catch (e) {
       // A refresh that fails keeps what is on screen; only a first read (or a retry) shows the failure.
-      setLoad((old) => (old.state === "ready" && !shown ? old : { state: "failed", error: e instanceof Error ? e.message : String(e) }));
+      setLoad((old) =>
+        old.state === "ready" && !shown ? old : { state: "failed", error: e instanceof Error ? e.message : String(e) },
+      );
     } finally {
       busy.current = false;
     }
@@ -54,6 +74,45 @@ export function Deposits() {
     return () => clearInterval(id);
   }, [refresh]);
 
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [step, setStep] = useState(0);
+  const prompt = useRef<HTMLHeadingElement>(null);
+  const run = useCallback(() => {
+    if (phase === "done") return;
+    // A failed read is retried by running again, as the error line says.
+    if (load.state === "failed") void refresh(true);
+    setPhase("running");
+  }, [phase, load.state, refresh]);
+  // The prompt takes the focus where the page may (a frame often may not), so Enter runs it at once.
+  useEffect(() => prompt.current?.focus({ preventScroll: true }), []);
+  // Enter runs it from anywhere while it has not run, focus or not (X's frame rarely gives the prompt the focus).
+  useEffect(() => {
+    if (phase === "done") return;
+    const key = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Enter" || e.defaultPrevented || (e.target as Element | null)?.closest?.(OWN_CLICK)) return;
+      e.preventDefault();
+      run();
+    };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [phase, run]);
+  // The run: once the data is in, two output lines ~0.3 s apart, then the readout (all at once under reduced motion).
+  useEffect(() => {
+    if (phase !== "running" || load.state !== "ready") return;
+    if (reducedMotion()) {
+      setStep(2);
+      setPhase("done");
+      return;
+    }
+    setStep(1);
+    const a = setTimeout(() => setStep(2), 280);
+    const b = setTimeout(() => setPhase("done"), 640);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+  }, [phase, load.state]);
+
   const data = load.state === "ready" ? load.data : undefined;
   const view = useMemo(() => (data?.points ? windowOf(data.points, days) : undefined), [data, days]);
   const now = data ? shares(data.head.shares) : undefined;
@@ -63,11 +122,21 @@ export function Deposits() {
   const changeLabel = days ? `${days}D change` : "Since launch";
 
   return (
-    <div className="cc">
+    <div
+      className={`cc cc-${phase}`}
+      onClick={(e) => phase !== "done" && !(e.target as Element).closest(OWN_CLICK) && run()}
+    >
       <Field />
       <div className="cc-bar">
         <a className="cc-mark" href={STATS} {...out} aria-label="INFER: open imdusd.com stats in a new tab">
-          <svg viewBox="0 0 16 16" width="22" height="22" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+          <svg
+            viewBox="0 0 16 16"
+            width="22"
+            height="22"
+            shapeRendering="crispEdges"
+            aria-hidden="true"
+            focusable="false"
+          >
             <g fill="currentColor" dangerouslySetInnerHTML={{ __html: MARK }} />
           </svg>
           INFER
@@ -76,70 +145,126 @@ export function Deposits() {
         <Sound />
       </div>
       <main className="cc-body">
-        <h1 className="cc-prompt">
-          $ <b>vault.collateral</b> --token sIMD
-          <span className="cc-cur" aria-hidden="true" />
+        <h1
+          className="cc-prompt"
+          ref={prompt}
+          tabIndex={phase === "done" ? -1 : 0}
+          role={phase === "done" ? undefined : "button"}
+          aria-label={phase === "done" ? undefined : "Run vault.collateral"}
+          onKeyDown={(e) => {
+            if (phase !== "done" && (e.key === "Enter" || e.key === " ")) {
+              e.preventDefault();
+              run();
+            }
+          }}
+        >
+          $ <b>vault.collateral</b> --token sIMD --since launch
+          {phase !== "done" && <span className="cc-cur" aria-hidden="true" />}
         </h1>
-        <div className="cc-readout">
-          <div className="cc-big" aria-live="polite">
-            {now === undefined ? "–" : whole(now)}
-            <small>sIMD locked</small>
-          </div>
-          <div className="cc-stat">
-            <span className="cc-k">≈ IMD</span>
-            <span className="cc-v">{data ? whole(now! * data.head.imdPerShare) : "–"}</span>
-          </div>
-          <div className="cc-stat">
-            <span className="cc-k">{changeLabel}</span>
-            <span className="cc-v">
-              {change === undefined ? (
-                <span className="cc-pill">{view && base !== undefined && base < 1 ? "from 0" : "–"}</span>
-              ) : (
-                <span className={`cc-pill ${change < 0 ? "down" : "up"}`}>
-                  {change < 0 ? "▼ " : "▲ +"}
-                  {change.toFixed(1)}%
-                </span>
-              )}
-            </span>
-          </div>
-          <div className="cc-ranges" role="group" aria-label="Range">
-            {RANGES.map((r) => (
-              <button key={r.label} type="button" aria-pressed={days === r.days} onClick={() => setDays(r.days)}>
-                {r.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="cc-chart">
-          {view ? (
-            <Chart points={view.points} t0={view.t0} t1={view.t1} days={days} imdPerShare={data!.head.imdPerShare} />
-          ) : (
-            <div className="cc-state">
-              {load.state === "loading" ? (
-                <span>Reading the vault…</span>
-              ) : (
+        {phase === "running" && (
+          <div className="cc-out" role="log" aria-live="polite">
+            <p>
+              reading vault {VAULT_SHORT}
+              {data && step >= 1 ? (
                 <>
-                  <span>
-                    {load.state === "failed"
-                      ? "Couldn't reach Ethereum just now."
-                      : "The history couldn't be read just now; the amount above is live."}
-                  </span>
-                  <button type="button" onClick={() => void refresh(true)}>
-                    Retry
-                  </button>
+                  {" "}
+                  · block {data.head.block.toLocaleString("en-US")} <span className="cc-ok">✓</span>
                 </>
+              ) : load.state === "failed" ? (
+                <span className="cc-err"> ✗</span>
+              ) : (
+                <span className="cc-spin" aria-label="waiting" />
+              )}
+            </p>
+            {data && step >= 2 && (
+              <p>
+                rebuilding history…{" "}
+                {data.points ? (
+                  <span className="cc-ok">ok · {data.points.length} points</span>
+                ) : (
+                  <span className="cc-err">unavailable · live amount only</span>
+                )}
+              </p>
+            )}
+            {load.state === "failed" && (
+              <>
+                <p className="cc-err">error: couldn't reach Ethereum ({load.error})</p>
+                <p className="cc-hint">press enter ↵ or tap to retry</p>
+              </>
+            )}
+          </div>
+        )}
+        {phase === "done" && (
+          <div className="cc-result">
+            <div className="cc-readout">
+              <div className="cc-big" aria-live="polite">
+                {now === undefined ? "–" : whole(now)}
+                <small>sIMD locked</small>
+              </div>
+              <div className="cc-stat">
+                <span className="cc-k">≈ IMD</span>
+                <span className="cc-v">{data ? whole(now! * data.head.imdPerShare) : "–"}</span>
+              </div>
+              <div className="cc-stat">
+                <span className="cc-k">{changeLabel}</span>
+                <span className="cc-v">
+                  {change === undefined ? (
+                    <span className="cc-pill">{view && base !== undefined && base < 1 ? "from 0" : "–"}</span>
+                  ) : (
+                    <span className={`cc-pill ${change < 0 ? "down" : "up"}`}>
+                      {change < 0 ? "▼ " : "▲ +"}
+                      {change.toFixed(1)}%
+                    </span>
+                  )}
+                </span>
+              </div>
+              <div className="cc-ranges" role="group" aria-label="Range">
+                {RANGES.map((r) => (
+                  <button key={r.label} type="button" aria-pressed={days === r.days} onClick={() => setDays(r.days)}>
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="cc-chart">
+              {view ? (
+                <Chart
+                  points={view.points}
+                  t0={view.t0}
+                  t1={view.t1}
+                  days={days}
+                  imdPerShare={data!.head.imdPerShare}
+                />
+              ) : (
+                <div className="cc-state">
+                  {load.state === "loading" ? (
+                    <span>Reading the vault…</span>
+                  ) : (
+                    <>
+                      <span>
+                        {load.state === "failed"
+                          ? "Couldn't reach Ethereum just now."
+                          : "The history couldn't be read just now; the amount above is live."}
+                      </span>
+                      <button type="button" onClick={() => void refresh(true)}>
+                        Retry
+                      </button>
+                    </>
+                  )}
+                </div>
               )}
             </div>
-          )}
-        </div>
-        <div className="cc-foot">
-          <span>
-            sIMD.balanceOf(vault){data ? ` · block ${data.head.block.toLocaleString("en-US")} · ${stamp(data.head.t).slice(5)}` : ""}
-          </span>
-          <a href={STATS} {...out}>
-            Open imdusd.com stats ↗
-          </a>
-        </div>
+            <div className="cc-foot">
+              <span>
+                sIMD.balanceOf(vault)
+                {data ? ` · block ${data.head.block.toLocaleString("en-US")} · ${stamp(data.head.t).slice(5)}` : ""}
+              </span>
+              <a href={STATS} {...out}>
+                Open imdusd.com stats ↗
+              </a>
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );
@@ -210,7 +335,19 @@ function niceTicks(lo: number, hi: number, count: number): number[] {
 }
 
 const PAD = { l: 44, r: 12, t: 10, b: 22 };
-function Chart({ points, t0, t1, days, imdPerShare }: { points: Point[]; t0: number; t1: number; days: number; imdPerShare: number }) {
+function Chart({
+  points,
+  t0,
+  t1,
+  days,
+  imdPerShare,
+}: {
+  points: Point[];
+  t0: number;
+  t1: number;
+  days: number;
+  imdPerShare: number;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
@@ -284,7 +421,14 @@ function Chart({ points, t0, t1, days, imdPerShare }: { points: Point[]; t0: num
       onBlur={() => setHover(undefined)}
     >
       {ready && (
-        <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} onPointerMove={onPointer} onPointerDown={onPointer} onPointerLeave={(e) => e.pointerType === "mouse" && setHover(undefined)}>
+        <svg
+          viewBox={`0 0 ${w} ${h}`}
+          width={w}
+          height={h}
+          onPointerMove={onPointer}
+          onPointerDown={onPointer}
+          onPointerLeave={(e) => e.pointerType === "mouse" && setHover(undefined)}
+        >
           <defs>
             <linearGradient id="cc-fill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor="#e3b04b" stopOpacity=".36" />
@@ -308,14 +452,25 @@ function Chart({ points, t0, t1, days, imdPerShare }: { points: Point[]; t0: num
             return (
               <g key={`x${i}`}>
                 <line className="cc-grid dashed" x1={x} x2={x} y1={PAD.t} y2={h - PAD.b} />
-                <text className="cc-label" x={x} y={h - 6} textAnchor={i === 0 ? "start" : i === ticksX ? "end" : "middle"}>
+                <text
+                  className="cc-label"
+                  x={x}
+                  y={h - 6}
+                  textAnchor={i === 0 ? "start" : i === ticksX ? "end" : "middle"}
+                >
                   {day(t)}
                 </text>
               </g>
             );
           })}
           {!days && t1 - 7 * 86_400 > t0 && (
-            <rect className="cc-week" x={xs(t1 - 7 * 86_400)} y={PAD.t} width={xs(t1) - xs(t1 - 7 * 86_400)} height={h - PAD.t - PAD.b} />
+            <rect
+              className="cc-week"
+              x={xs(t1 - 7 * 86_400)}
+              y={PAD.t}
+              width={xs(t1) - xs(t1 - 7 * 86_400)}
+              height={h - PAD.t - PAD.b}
+            />
           )}
           <path d={area} fill="url(#cc-fill)" />
           <path className="cc-line" d={line} />

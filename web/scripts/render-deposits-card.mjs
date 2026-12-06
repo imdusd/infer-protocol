@@ -1,8 +1,8 @@
 // Renders share/deposits-card.png, the still an X player card shows before play: the built /deposits page at the
-// player's 600 × 400, at 2×, with the live chart (read from the public history index and public RPCs, as the page
-// does off imdusd.com) and the figures that move replaced or hidden (the amount reads LIVE; its IMD value, the
-// change and the block go), so the still never states a number that has since changed. Run after `npm run build:launch`, then build again so the new
-// still is emitted as /deposits-card.png.
+// player's 600 × 400, at 2×, before it has run, exactly what a viewer sees first: the INFER mark, the sound toggle
+// and the prompt with its gold cursor (held lit: reduced motion stops the blink and keeps the dust still), so the
+// still never states a number. Run after `npm run build:launch`, then build again so the new still is emitted as
+// /deposits-card.png.
 import { chromium } from "../node_modules/playwright/index.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -34,17 +34,12 @@ const port = server.address().port;
 
 const browser = await chromium.launch({ args: ["--no-sandbox", "--use-angle=swiftshader"] });
 const page = await browser.newPage({ viewport: { width: 600, height: 400 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
+// The prompt screen shows no data: the page's background reads are refused, so the still never waits on them.
+await page.route(/^https:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
 await page.goto(`http://127.0.0.1:${port}/deposits`, { waitUntil: "networkidle" });
-await page.waitForSelector(".cc-plot svg", { timeout: 60_000 });
-// The figures that move give way to what the card is: the big number becomes "LIVE", the stats and block go.
-await page.evaluate(() => {
-  const big = document.querySelector(".cc-big");
-  if (big?.firstChild) big.firstChild.nodeValue = "LIVE";
-  const small = big?.querySelector("small");
-  if (small) small.textContent = "sIMD deposited in the imdUSD v1 vault";
-});
-await page.addStyleTag({ content: ".cc-stat, .cc-foot span { visibility: hidden; } .cc-stat { display: none; }" });
-await page.waitForTimeout(500);
+await page.waitForSelector(".cc-idle .cc-prompt .cc-cur");
+await page.evaluate(() => (document.activeElement)?.blur?.());
+await page.waitForTimeout(800);
 await page.screenshot({ path: out });
 await browser.close();
 server.close();

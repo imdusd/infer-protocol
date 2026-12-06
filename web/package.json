@@ -27,7 +27,8 @@
     "preview:blog": "node scripts/blog-preview.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "deploy:whitepaper": "node whitepaper/stage.mjs && npx -y wrangler@4 deploy -c wrangler.whitepaper.jsonc && node scripts/indexnow.mjs https://whitepaper.imdusd.com",
-    "test:loop": "node tests/loop-e2e.mjs"
+    "test:loop": "node tests/loop-e2e.mjs",
+    "test:deposits": "node --test tests/deposits-e2e.mjs"
   },
   "dependencies": {
     "@walletconnect/universal-provider": "2.25.0",

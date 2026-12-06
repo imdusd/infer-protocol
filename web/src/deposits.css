@@ -376,9 +376,9 @@ body {
 .cc-foot a:hover {
   text-decoration: underline;
 }
-/* Short frames (X's player, a landscape phone): the prompt line goes first. */
+/* Short frames (X's player, a landscape phone): once run, the prompt line makes room for the chart. */
 @media (max-height: 430px) {
-  .cc-prompt {
+  .cc-done .cc-prompt {
     display: none;
   }
 }
@@ -412,5 +412,102 @@ body {
     margin: 0 auto;
     border-radius: 6px;
     box-shadow: 0 0 0 1px #000, 0 30px 80px -30px rgba(227, 176, 75, 0.25), inset 0 0 60px rgba(227, 176, 75, 0.06);
+  }
+}
+/* The run gate: before it, only the prompt; a tap anywhere on the terminal runs it. */
+.cc-idle,
+.cc-running {
+  cursor: pointer;
+}
+.cc-prompt[role="button"] {
+  border-radius: 2px;
+}
+.cc-prompt[role="button"]:focus {
+  outline: none;
+}
+/* Focused (it is on load, where the page may take focus), the command glows: no box around the bare prompt. */
+.cc-prompt[role="button"]:focus-visible b {
+  text-shadow: 0 0 10px rgba(227, 176, 75, 0.6);
+}
+.cc-out {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--cc-dim);
+}
+.cc-out p,
+.cc-hint {
+  margin: 0;
+}
+.cc-out p {
+  animation: cc-line 0.18s ease-out;
+}
+.cc-hint {
+  font-size: 11px;
+  color: var(--cc-dim);
+  opacity: 0.8;
+}
+.cc-ok {
+  color: var(--cc-up);
+}
+.cc-err {
+  color: var(--cc-down);
+}
+.cc-spin {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 8px;
+  vertical-align: -1px;
+  border: 1.5px solid var(--cc-gold);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: cc-turn 0.7s linear infinite;
+}
+.cc-result {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: cc-in 0.38s ease-out;
+}
+.cc-result > .cc-chart {
+  animation: cc-grow 0.5s ease-out;
+  transform-origin: bottom;
+}
+@keyframes cc-line {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+@keyframes cc-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes cc-grow {
+  from {
+    opacity: 0;
+    transform: scaleY(0.6);
+  }
+}
+@keyframes cc-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-out p,
+  .cc-result,
+  .cc-result > .cc-chart {
+    animation: none;
+  }
+  .cc-spin {
+    animation: none;
+    border-right-color: var(--cc-gold);
+    opacity: 0.6;
   }
 }
