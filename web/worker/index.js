@@ -13,6 +13,7 @@ import { handleHistoryApi } from "./history-api.js";
 import { markdownResponse, varyOnAccept } from "./markdown.js";
 import { discoveryResponse, withHomeLinks } from "./discovery.js";
 import { agentSkillsResponse } from "./agent-skills.js";
+import { frameable, IMDUSD_FRAMEABLE } from "./frame.js";
 
 const HOST = "imdusd.com";
 export default {
@@ -23,6 +24,11 @@ export default {
       url.protocol = "https:";
       if (url.hostname === `www.${HOST}`) url.hostname = HOST;
       return Response.redirect(url.toString(), 301);
+    }
+    // /deposits, an X player card: the one page here X may frame (worker/frame.js).
+    if (IMDUSD_FRAMEABLE.has(url.pathname)) {
+      const response = await env.ASSETS.fetch(request);
+      return response.ok ? frameable(response) : response;
     }
     // Discovery for agents (worker/discovery.js): the API catalog and the history API's OpenAPI description.
     const discovery = discoveryResponse(request, url.pathname);

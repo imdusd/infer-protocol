@@ -50,6 +50,12 @@ if (/["'(]\.{1,2}\//.test(await readFile(`${dir}/404.html`, "utf8")))
 const headers = await readFile(`${dir}/_headers`, "utf8");
 if (!/Content-Security-Policy: .*'sha256-[A-Za-z0-9+/=]+'/.test(headers))
   fail("_headers has no hashed Content-Security-Policy");
+// Every page forbids framing; the Workers open their X player cards to x.com alone (worker/frame.js).
+if (!/^\/\*\n(?:  .*\n)*?  Content-Security-Policy: [^\n]*frame-ancestors 'none'/m.test(headers) || !/^\/\*\n(?:  .*\n)*?  X-Frame-Options: DENY$/m.test(headers))
+  fail("_headers must forbid framing site-wide (frame-ancestors 'none' and X-Frame-Options: DENY)");
+// A player card framed in a strict sandbox has the origin "null": its crossorigin assets need CORS.
+if (!/^\/assets\/\*\n(?:  .*\n)*?  Access-Control-Allow-Origin: \*$/m.test(headers))
+  fail("_headers must let /assets/* answer any origin, or a sandboxed player card loads blank");
 const connect = headers.match(/connect-src ([^;]*);/)?.[1].trim();
 // imdusd.com/build/ alone may talk to INFER BOX and two public Ethereum RPCs (vite.config.ts buildPageHeaders):
 // its section must detach the site's policy and set one that adds exactly those, for both /build and /build/*.
@@ -88,6 +94,20 @@ if (LAUNCH) {
       "0xca11bde05977b3631167028862be2a173976ca11",
     ])
       if (!rpcAllow.includes(a.toLowerCase())) fail(`rpc-allow.json lacks ${a}`);
+  // imdusd.com/deposits, the X player card (vite.config.ts DEPOSITS_PLAYER): served at /deposits with its still and
+  // the player tags. Framing it is the Worker's to grant (worker/frame.js), never _headers': no section may name it.
+  for (const need of ["deposits.html", "deposits-card.png"]) if (!files.includes(need)) fail(`missing ${need}`);
+  const card = await readFile(`${dir}/deposits.html`, "utf8");
+  for (const [name, value] of [
+    ["twitter:card", "player"],
+    ["twitter:player", "https://imdusd.com/deposits"],
+    ["twitter:player:width", "600"],
+    ["twitter:player:height", "400"],
+    ["twitter:image", "https://imdusd.com/deposits-card.png"],
+  ])
+    if (!card.includes(`<meta name="${name}" content="${value}" />`)) fail(`deposits.html lacks ${name} = ${value}`);
+  if (/^\/deposits/m.test(headers)) fail("_headers names /deposits: its framing belongs to the Worker alone");
+  if (/<script>/.test(card)) fail("deposits.html has an inline script");
   if (/terminal/.test(await readFile(`${dir}/_redirects`, "utf8").catch(() => "")))
     fail("_redirects still sends /terminal home");
 } else if (connect !== "'self' https://cloudflareinsights.com")

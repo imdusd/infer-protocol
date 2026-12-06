@@ -158,6 +158,15 @@ const walk = (dir: string): string[] =>
     return statSync(p).isDirectory() ? walk(p) : [p];
   });
 
+/**
+ * imdusd.com/deposits (launch build only: it reads the chain) is an X player card, as infer.imdusd.com/buy/ is: a post
+ * that links it shows the page itself, live, in a 600 × 400 frame, with share/deposits-card.png (rendered from the
+ * built page by scripts/render-deposits-card.mjs) as the still before play. The Worker admits x.com as a frame
+ * ancestor on this route only (worker/index.js, worker/frame.js); _headers keeps forbidding every frame.
+ */
+export const DEPOSITS_PLAYER = { width: 600, height: 400, image: "deposits-card.png" };
+const DEPOSITS_STILL = resolve(import.meta.dirname, "share/deposits-card.png");
+
 /** The homepage's title in search results and cards; the app export keeps the plain name. */
 const HOME_TITLE = "imdUSD: dollar stablecoin priced by AI agents";
 
@@ -175,6 +184,8 @@ function publicSite(): Plugin {
       });
       this.emitFile({ type: "asset", fileName: "robots.txt", source: ROBOTS });
       this.emitFile({ type: "asset", fileName: "share.png", source: readFileSync(resolve(import.meta.dirname, "share/imdusd.png")) });
+      if (LAUNCH && existsSync(DEPOSITS_STILL))
+        this.emitFile({ type: "asset", fileName: DEPOSITS_PLAYER.image, source: readFileSync(DEPOSITS_STILL) });
       // The terminal's own RPC serves only these contracts; the public build has no terminal, so no /rpc.
       if (LAUNCH)
         this.emitFile({
@@ -220,6 +231,15 @@ function publicSite(): Plugin {
             page.replace("</head>", `${socialTags(SITE, `${SITE}/stats/`, "imdUSD live stats: peg, backing and price updates", about, { type: "website" })}${statsLd()}</head>`),
             statsSummary(),
           ),
+        );
+        // /deposits: the X player card (DEPOSITS_PLAYER above).
+        const deposits = resolve(dir, "deposits.html");
+        const depositsPage = readFileSync(deposits, "utf8");
+        const depositsTitle = depositsPage.match(/<title>([^<]*)<\/title>/)?.[1] ?? "sIMD deposits";
+        const depositsAbout = depositsPage.match(/<meta\s+name="description"\s+content="([^"]*)"/)?.[1] ?? "";
+        writeFileSync(
+          deposits,
+          depositsPage.replace("</head>", `${playerTags(`${SITE}/deposits`, depositsTitle, depositsAbout, DEPOSITS_PLAYER, SITE)}</head>`),
         );
         const terminal = resolve(dir, "terminal/index.html");
         const app = readFileSync(terminal, "utf8");
@@ -327,9 +347,9 @@ const WALLETCONNECT_ORIGINS = [
 const PLAYER = { width: 480, height: 560, image: "buy/card.png" };
 /** /97/, INFER 97: the square film as a player card, the same way (worker/infer.js frames it for X too). */
 const PLAYER_97 = { width: 480, height: 480, image: "97/card.png" };
-function playerTags(url: string, title: string, description: string, player = PLAYER) {
+function playerTags(url: string, title: string, description: string, player = PLAYER, site = INFER_SITE) {
   const PLAYER = player;
-  const image = `${INFER_SITE}/${PLAYER.image}`;
+  const image = `${site}/${PLAYER.image}`;
   return (
     `<link rel="canonical" href="${url}" />` +
     `<meta property="og:type" content="website" />` +
@@ -732,6 +752,10 @@ export default defineConfig(({ mode }) => {
             : {}),
           ...(!site || LAUNCH
             ? { stats: resolve(import.meta.dirname, "stats/index.html") }
+            : {}),
+          // /deposits, the X player card of the sIMD in the vault: it reads the chain, so it is where the terminal is.
+          ...(!site || LAUNCH
+            ? { deposits: resolve(import.meta.dirname, "deposits.html") }
             : {}),
           docs: resolve(import.meta.dirname, "docs/index.html"),
           // /links/, shared by QR code; it reads no chain, so every build has it.

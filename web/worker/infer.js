@@ -13,27 +13,9 @@ import { handleRpc } from "./rpc.js";
 import { handleSwap } from "./swap.js";
 import { handleSupply } from "./supply.js";
 import { markdownResponse, varyOnAccept } from "./markdown.js";
+import { frameable } from "./frame.js";
 
-// Module-private: a Worker entry module may export only handlers (the runtime refuses to start otherwise).
-const FRAME_ANCESTORS =
-  "frame-ancestors https://x.com https://*.x.com https://twitter.com https://*.twitter.com";
 const FRAMEABLE = new Set(["/buy/", "/buy/index.html", "/97/", "/97/index.html"]);
-
-function frameable(response) {
-  const headers = new Headers(response.headers);
-  const csp = headers.get("Content-Security-Policy");
-  if (csp)
-    headers.set(
-      "Content-Security-Policy",
-      csp.replace(/frame-ancestors [^;]*/, FRAME_ANCESTORS),
-    );
-  headers.delete("X-Frame-Options");
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
-}
 
 export default {
   async fetch(request, env, ctx) {
