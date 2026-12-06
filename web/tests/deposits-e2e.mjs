@@ -1,6 +1,6 @@
 // imdusd.com/deposits in a real browser, against the BUILT launch export (run `npm run build:launch` first) with the
 // history index and Ethereum stubbed, so it is deterministic and offline: the run gate (nothing but the prompt until
-// Enter, Space or a tap; the music toggle is not a run), the terminal sequence (waits with a spinner for slow data,
+// Enter, Space or a tap; the INFER mark, the one link, is not a run), the terminal sequence (waits with a spinner for slow data,
 // prints errors with a retry), and that a run stays run. `npm run test:deposits`.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -11,7 +11,7 @@ import { chromium } from "playwright";
 import { decodeFunctionData, encodeFunctionResult, parseAbi, toEventSelector } from "viem";
 
 const dist = resolve(import.meta.dirname, "../../dist-public");
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".mp3": "audio/mpeg" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
 const VAULT = "0x0b69f8da8d8ce521d74ea69a7a3475b77302ef82";
 const S = 10n ** 24n;
 const THROUGH = 26_200_000;
@@ -96,7 +96,7 @@ async function open({ chain = "ok", slowMs = 0, reducedMotion = "no-preference",
 }
 const revealed = (page) => page.waitForSelector(".cc-result .cc-plot svg", { timeout: 15_000 });
 
-test("before it runs, the card is only the mark, the sound toggle and the prompt", async () => {
+test("before it runs, the card is only the mark and the prompt", async () => {
   const { page } = await open();
   await page.waitForTimeout(1200); // the data is in by now; it must still not show
   for (const sel of [".cc-big", ".cc-plot", ".cc-ranges", ".cc-foot", ".cc-out", ".cc-hint", ".cc-result"])
@@ -105,12 +105,15 @@ test("before it runs, the card is only the mark, the sound toggle and the prompt
   assert.equal(await prompt.innerText(), "$ vault.collateral --token sIMD --since launch");
   assert.equal(await page.locator(".cc-cur").count(), 1);
   assert.ok(await page.locator(".cc-mark").isVisible());
-  assert.ok(await page.getByRole("button", { name: /music/ }).isVisible());
+  assert.equal(await page.locator("button").count(), 0, "no other control before the run");
   assert.doesNotMatch(await page.locator(".cc").innerText(), /15|press enter/i);
-  // The music toggle is its own tap: it does not run the command.
-  await page.getByRole("button", { name: /music/ }).click();
-  await page.waitForTimeout(300);
-  assert.equal(await page.locator(".cc-result").count(), 0);
+  // The one link, the INFER mark: same tab on a direct visit (no target), and its click is not a run.
+  const links = page.locator("a");
+  assert.equal(await links.count(), 1);
+  assert.equal(await links.first().getAttribute("href"), "https://imdusd.com/stats/");
+  assert.equal(await links.first().getAttribute("target"), null);
+  await page.route("https://imdusd.com/stats/", (r) => r.fulfill({ contentType: "text/html", body: "stats" }));
+  await Promise.all([page.waitForURL("https://imdusd.com/stats/"), links.first().click()]);
   await page.close();
 });
 
@@ -123,6 +126,7 @@ test("Enter runs it: the output lines, then the readout and chart", async () => 
   await revealed(page);
   assert.match(await page.locator(".cc-big").innerText(), /^15/);
   assert.equal(await page.locator(".cc-cur").count(), 0);
+  assert.equal(await page.locator("a").count(), 1, "the INFER mark is the only link after the run too");
   // It stays run: a range change never brings the gate back.
   await page.getByRole("button", { name: "30D" }).click();
   await page.getByRole("button", { name: "ALL" }).click();

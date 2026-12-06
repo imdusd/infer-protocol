@@ -1,6 +1,6 @@
 // Renders share/deposits-card.png, the still an X player card shows before play: the built /deposits page at the
-// player's 600 × 400, at 2×, before it has run, exactly what a viewer sees first: the INFER mark, the sound toggle
-// and the prompt with its gold cursor (held lit: reduced motion stops the blink and keeps the dust still), so the
+// player's 600 × 400, at 2×, before it has run, exactly what a viewer sees first: the gold INFER mark and the
+// prompt with its gold cursor (held lit: reduced motion stops the blink and keeps the dust still), so the
 // still never states a number. Run after `npm run build:launch`, then build again so the new still is emitted as
 // /deposits-card.png.
 import { chromium } from "../node_modules/playwright/index.mjs";
@@ -16,7 +16,6 @@ const TYPES = {
   ".css": "text/css",
   ".svg": "image/svg+xml",
   ".png": "image/png",
-  ".mp3": "audio/mpeg",
   ".json": "application/json",
 };
 const server = createServer(async (req, res) => {

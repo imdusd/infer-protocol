@@ -1,10 +1,11 @@
 // imdusd.com/deposits: an X player card (and a page of its own anywhere else) charting the sIMD deposited in the
-// imdUSD v1 vault since launch. X shows it live inside a post in a 600 × 400 frame; it also has to work at
-// 480 × 480 and on a phone. Its own look, not the site's: one dark gold terminal on a drifting field of gold dust,
-// a music loop behind a sound toggle (off until tapped), and one mark, INFER's, in gold, linking to the stats page.
-// It opens on the bare prompt (no hint: the blinking cursor is the invitation): the data is read in the background at once, and shown only when the viewer runs the
-// command (Enter, Space, or a tap anywhere on the terminal), as a short terminal sequence (~1 s; instant under
-// prefers-reduced-motion). Once run it stays run. The music is never tied to the run.
+// imdUSD v1 vault since launch. X renders the 600 × 400 player at 600 × 400, ~506 × 337 (desktop timeline) and
+// ~358 × 239 (phone app): the layout is sized by height and width (deposits.css) so it fits every frame from
+// 300 × 200 up with no scroll, and still works as a full page. Its own look, not the site's: one dark gold terminal
+// on a drifting field of gold dust, and one mark, INFER's, in gold, linking to the stats page.
+// It opens on the bare prompt (no hint: the blinking cursor is the invitation): the data is read in the background
+// at once, and shown only when the viewer runs the command (Enter, Space, or a tap anywhere on the terminal), as a
+// short terminal sequence (~1 s; instant under prefers-reduced-motion). Once run it stays run.
 // Data: deposits-data.ts (the public history index + two eth_calls). Inside a frame every link opens a new tab
 // rather than navigating X's iframe; the Worker (worker/index.js) lets x.com frame this route and no other.
 import {
@@ -20,7 +21,7 @@ import {
 import favicon from "../public/favicon.svg?raw";
 import "./deposits.css";
 import { readCollateral, shares, windowOf, type Collateral, type Point } from "./deposits-data";
-import { createLoop, startField } from "./deposits-fx";
+import { startField } from "./deposits-fx";
 
 /** INFER's mark: the favicon's own pixels (as on infer.imdusd.com, infer/ui.tsx Mark), drawn here in gold. */
 const MARK = favicon.match(/<g style="fill:var\(--text\)">(.*?)<\/g>/)?.[1] ?? "";
@@ -32,7 +33,36 @@ const RANGES = [
 ] as const;
 const REFRESH_MS = 5 * 60_000;
 const STATS = "https://imdusd.com/stats/";
-const out = { target: "_blank", rel: "noopener noreferrer" } as const;
+/** Inside a frame (X's player), true; a direct visit, false. */
+const framed = () => {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+};
+/**
+ * The one link (the gold INFER mark, to the stats page) stays in the same tab. On a direct visit that is a plain link.
+ * Inside X's player a plain link would load /stats/ INTO the frame, which /stats/ refuses (X-Frame-Options DENY):
+ * a broken box. So in a frame the click navigates the TOP page (target="_top"), and where the frame's sandbox does not
+ * allow that (no allow-top-navigation[-by-user-activation]: the browser throws), it opens a new tab instead, so the
+ * click never dead-ends.
+ */
+function linkProps(href: string) {
+  if (!framed()) return { href };
+  return {
+    href,
+    target: "_top",
+    onClick: (e: { preventDefault(): void }) => {
+      e.preventDefault();
+      try {
+        window.top!.location.href = href;
+      } catch {
+        window.open(href, "_blank", "noopener");
+      }
+    },
+  };
+}
 
 const whole = (v: number) => Math.round(v).toLocaleString("en-US");
 const two = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -128,7 +158,7 @@ export function Deposits() {
     >
       <Field />
       <div className="cc-bar">
-        <a className="cc-mark" href={STATS} {...out} aria-label="INFER: open imdusd.com stats in a new tab">
+        <a className="cc-mark" {...linkProps(STATS)} aria-label="INFER: imdusd.com stats">
           <svg
             viewBox="0 0 16 16"
             width="22"
@@ -142,7 +172,6 @@ export function Deposits() {
           INFER
         </a>
         <span className="cc-path">imdUSD v1 vault · mainnet</span>
-        <Sound />
       </div>
       <main className="cc-body">
         <h1
@@ -199,13 +228,18 @@ export function Deposits() {
             <div className="cc-readout">
               <div className="cc-big" aria-live="polite">
                 {now === undefined ? "–" : whole(now)}
-                <small>sIMD locked</small>
+                <small>
+                  sIMD<span className="cc-locked"> locked</span>
+                </small>
               </div>
-              <div className="cc-stat">
+              <div className="cc-stat cc-imd">
                 <span className="cc-k">≈ IMD</span>
-                <span className="cc-v">{data ? whole(now! * data.head.imdPerShare) : "–"}</span>
+                <span className="cc-v">
+                  {data ? whole(now! * data.head.imdPerShare) : "–"}
+                  <i className="cc-unit"> IMD</i>
+                </span>
               </div>
-              <div className="cc-stat">
+              <div className="cc-stat cc-change">
                 <span className="cc-k">{changeLabel}</span>
                 <span className="cc-v">
                   {change === undefined ? (
@@ -255,13 +289,10 @@ export function Deposits() {
               )}
             </div>
             <div className="cc-foot">
-              <span>
+              <span className="cc-src">
                 sIMD.balanceOf(vault)
                 {data ? ` · block ${data.head.block.toLocaleString("en-US")} · ${stamp(data.head.t).slice(5)}` : ""}
               </span>
-              <a href={STATS} {...out}>
-                Open imdusd.com stats ↗
-              </a>
             </div>
           </div>
         )}
@@ -275,52 +306,6 @@ function Field() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => (ref.current ? startField(ref.current) : undefined), []);
   return <canvas className="cc-field" ref={ref} aria-hidden="true" />;
-}
-
-/** The music toggle: off on every visit until tapped. */
-function Sound() {
-  const loop = useRef<ReturnType<typeof createLoop>>(undefined);
-  const [on, setOn] = useState(false);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => () => loop.current?.close(), []);
-  const toggle = async () => {
-    loop.current ??= createLoop();
-    if (on) {
-      loop.current.pause();
-      setOn(false);
-      return;
-    }
-    setOn(true);
-    setFailed(false);
-    try {
-      await loop.current.play();
-    } catch {
-      setOn(false);
-      setFailed(true);
-    }
-  };
-  return (
-    <button
-      type="button"
-      className={`cc-sound${on ? " on" : ""}`}
-      aria-pressed={on}
-      aria-label={on ? "Turn the music off" : "Turn the music on"}
-      title={failed ? "The music could not play here" : on ? "Music on" : "Music off"}
-      onClick={() => void toggle()}
-    >
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-        <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
-        {on ? (
-          <>
-            <path d="M16 9.5a3.5 3.5 0 0 1 0 5" />
-            <path d="M18.5 7a7 7 0 0 1 0 10" />
-          </>
-        ) : (
-          <path d="M16.5 9.5l5 5m0-5l-5 5" />
-        )}
-      </svg>
-    </button>
-  );
 }
 
 /** Round values for the y axis: steps of 1, 2, 2.5 or 5 × 10^n, about `count` of them, inside [lo, hi]. */
@@ -494,8 +479,10 @@ function Chart({
           <br />
           <b>{two(shares(hp.shares))}</b> sIMD
           {hover === points.length - 1 && <> · ≈ {whole(shares(hp.shares) * imdPerShare)} IMD</>}
-          <br />
-          block {hp.block.toLocaleString("en-US")}
+          <span className="cc-tip-block">
+            <br />
+            block {hp.block.toLocaleString("en-US")}
+          </span>
         </div>
       )}
       <div className="cc-scan" aria-hidden="true" />

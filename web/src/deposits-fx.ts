@@ -1,8 +1,6 @@
-// /deposits' atmosphere (Deposits.tsx): a field of gold dust drifting up a dark ground, and the music loop.
-// Both are light on purpose (the page runs inside an X post and on phones): one small canvas at most at 2× and 30
-// frames a second, paused while the tab is hidden and drawn once, still, under prefers-reduced-motion; and a 32 s
-// loop (scripts/deposits-loop.py, ~320 KB) fetched only when the visitor turns the sound on.
-import loopUrl from "./deposits-loop.mp3";
+// /deposits' atmosphere (Deposits.tsx): a field of gold dust drifting up a dark ground.
+// Light on purpose (the page runs inside an X post and on phones): one small canvas at most at 2× and 30 frames a
+// second, paused while the tab is hidden and drawn once, still, under prefers-reduced-motion.
 
 type Mote = { x: number; y: number; r: number; v: number; a: number; p: number };
 
@@ -79,79 +77,5 @@ export function startField(canvas: HTMLCanvasElement): () => void {
     cancelAnimationFrame(raf);
     document.removeEventListener("visibilitychange", visibility);
     ro.disconnect();
-  };
-}
-
-/**
- * The music: one AudioContext and one looping buffer (gapless, unlike <audio loop>), made on the first play, which
- * must come from a tap (browsers and X's frame refuse sound before one). Nothing is remembered across visits.
- */
-export function createLoop() {
-  let ac: AudioContext | undefined;
-  let gain: GainNode | undefined;
-  let buffer: Promise<AudioBuffer> | undefined;
-  let source: AudioBufferSourceNode | undefined;
-  let on = false;
-  const fade = (to: number, s: number) => {
-    if (!ac || !gain) return;
-    const now = ac.currentTime;
-    gain.gain.cancelScheduledValues(now);
-    gain.gain.setValueAtTime(gain.gain.value, now);
-    gain.gain.linearRampToValueAtTime(to, now + s);
-  };
-  const visibility = () => {
-    if (!ac) return;
-    if (document.visibilityState === "hidden") void ac.suspend();
-    else if (on) void ac.resume();
-  };
-  return {
-    /** Starts (or resumes) the loop. Throws if the browser cannot play it. */
-    async play() {
-      on = true;
-      if (!ac) {
-        const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-        if (!Ctx) throw Error("no Web Audio");
-        ac = new Ctx();
-        gain = ac.createGain();
-        gain.gain.value = 0;
-        gain.connect(ac.destination);
-        document.addEventListener("visibilitychange", visibility);
-      }
-      await ac.resume();
-      if (!buffer) {
-        const ctx = ac;
-        buffer = fetch(loopUrl)
-          .then((r) => {
-            if (!r.ok) throw Error(`music answered ${r.status}`);
-            return r.arrayBuffer();
-          })
-          .then((bytes) => ctx.decodeAudioData(bytes));
-        buffer.catch(() => (buffer = undefined));
-      }
-      const b = await buffer;
-      if (!on) return;
-      if (!source) {
-        source = ac.createBufferSource();
-        source.buffer = b;
-        source.loop = true;
-        source.connect(gain!);
-        source.start();
-      }
-      fade(0.8, 1.5);
-    },
-    pause() {
-      on = false;
-      fade(0, 0.4);
-      const ctx = ac;
-      setTimeout(() => !on && ctx && void ctx.suspend(), 450);
-    },
-    close() {
-      on = false;
-      document.removeEventListener("visibilitychange", visibility);
-      void ac?.close();
-      ac = undefined;
-      source = undefined;
-      buffer = undefined;
-    },
   };
 }

@@ -31,7 +31,6 @@ body {
   box-sizing: border-box;
   position: relative;
   height: 100%;
-  min-height: 320px;
   display: flex;
   flex-direction: column;
   background: radial-gradient(90% 60% at 50% 100%, rgba(227, 176, 75, 0.1), transparent 70%), rgba(18, 16, 12, 0.72);
@@ -86,34 +85,6 @@ body {
   text-overflow: ellipsis;
   min-width: 0;
 }
-.cc-sound {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  color: var(--cc-gold);
-  background: transparent;
-  border: 1px solid var(--cc-line);
-  border-radius: 3px;
-  cursor: pointer;
-}
-.cc-sound svg path:not(:first-child) {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-.cc-sound:hover {
-  border-color: var(--cc-gold);
-}
-.cc-sound.on {
-  color: var(--cc-bg);
-  background: var(--cc-gold);
-  border-color: var(--cc-gold);
-  box-shadow: 0 0 12px rgba(227, 176, 75, 0.5);
-}
 .cc-body {
   flex: 1;
   min-height: 0;
@@ -122,14 +93,20 @@ body {
   gap: 10px;
   padding: 10px 14px 10px;
 }
+/* The command and its output lines: one line each at any width (the font scales down to fit the 46-character
+   command), never wrapped, never cut. */
+.cc-prompt,
+.cc-out {
+  --cc-line-font: min(12px, calc((100vw - 28px) / 29));
+}
 .cc-prompt {
   margin: 0;
-  letter-spacing: normal;
-  line-height: 1.3;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--cc-line-font);
+  line-height: 1.3;
+  letter-spacing: normal;
   color: var(--cc-dim);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
   flex: none;
 }
 .cc-prompt b {
@@ -241,7 +218,6 @@ body {
 }
 .cc button:focus-visible,
 .cc a:focus-visible,
-.cc-sound:focus-visible,
 .cc-plot:focus-visible {
   outline: 2px solid var(--cc-gold2);
   outline-offset: 2px;
@@ -365,36 +341,6 @@ body {
 .cc-foot span {
   overflow-wrap: anywhere;
 }
-.cc-foot a {
-  margin-left: auto;
-  color: var(--cc-gold);
-  text-decoration: none;
-  font-size: 12px;
-  padding: 4px 0;
-  white-space: nowrap;
-}
-.cc-foot a:hover {
-  text-decoration: underline;
-}
-/* Short frames (X's player, a landscape phone): once run, the prompt line makes room for the chart. */
-@media (max-height: 430px) {
-  .cc-done .cc-prompt {
-    display: none;
-  }
-}
-/* Narrow: the ranges take their own row, full width. */
-@media (max-width: 520px) {
-  .cc-ranges {
-    margin-left: 0;
-    width: 100%;
-  }
-  .cc-ranges button {
-    flex: 1;
-  }
-  .cc-path {
-    font-size: 10px;
-  }
-}
 /* The chart sits on a darker pane so the dust never reads as data. */
 .cc-plot {
   background: rgba(11, 10, 8, 0.6);
@@ -422,7 +368,8 @@ body {
 .cc-prompt[role="button"] {
   border-radius: 2px;
 }
-.cc-prompt[role="button"]:focus {
+/* Once run, the prompt is plain text again (tabIndex -1) and may still hold the focus: no ring around it. */
+.cc-prompt:focus {
   outline: none;
 }
 /* Focused (it is on load, where the page may take focus), the command glows: no box around the bare prompt. */
@@ -432,8 +379,13 @@ body {
 .cc-out {
   display: grid;
   gap: 4px;
-  font-size: 12px;
+  font-size: var(--cc-line-font);
   color: var(--cc-dim);
+  white-space: nowrap;
+}
+.cc-out .cc-err,
+.cc-out .cc-hint {
+  white-space: normal;
 }
 .cc-out p,
 .cc-hint {
@@ -509,5 +461,151 @@ body {
     animation: none;
     border-right-color: var(--cc-gold);
     opacity: 0.6;
+  }
+}
+/* Hidden until the compact layout needs a unit beside the IMD value (its label is gone there). */
+.cc-unit {
+  display: none;
+  font-style: normal;
+}
+
+/* A narrow full page (a phone): the ranges take their own row, full width. */
+@media (max-width: 520px) and (min-height: 431px) {
+  .cc-ranges {
+    margin-left: 0;
+    width: 100%;
+  }
+  .cc-ranges button {
+    flex: 1;
+  }
+  .cc-path {
+    font-size: 10px;
+  }
+}
+
+/* COMPACT: every frame X gives the player (600 × 400, ~506 × 337 on the desktop timeline, ~358 × 239 in the phone
+   app) and anything down to 300 × 200. Nothing may scroll: a slim header, the readout in one row with the ranges
+   beside it, the chart takes all the height left, the footer (the source line) is one line. As space shrinks, what
+   goes first: the word "locked", then the footer and the IMD value; the number, the change, the ranges, the chart
+   and the header (logo + label) always stay. */
+@media (max-height: 430px) {
+  .cc-bar {
+    padding: 3px 10px;
+    font-size: 10px;
+  }
+  .cc-mark {
+    font-size: 12px;
+    gap: 6px;
+    padding: 2px 0;
+  }
+  .cc-mark svg {
+    width: 16px;
+    height: 16px;
+  }
+  .cc-body {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .cc-done .cc-prompt {
+    display: none;
+  }
+  .cc-result {
+    gap: 6px;
+  }
+  .cc-readout {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0 12px;
+    min-width: 0;
+  }
+  .cc-big,
+  .cc-change {
+    flex: none;
+  }
+  .cc-big {
+    font-size: clamp(18px, min(10vh, 6.8vw), 40px);
+    white-space: nowrap;
+  }
+  .cc-big small {
+    font-size: 10px;
+    margin-left: 5px;
+  }
+  .cc-k {
+    display: none;
+  }
+  .cc-unit {
+    display: inline;
+  }
+  .cc-imd .cc-v::before {
+    content: "≈ ";
+  }
+  .cc-v {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .cc-pill {
+    font-size: 12px;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+  .cc-ranges {
+    margin-left: auto;
+    flex: none;
+    gap: 3px;
+  }
+  .cc-ranges button {
+    font-size: 10px;
+    padding: 2px 5px;
+    min-height: 22px;
+    letter-spacing: 0.04em;
+  }
+  .cc-chart {
+    min-height: 0;
+  }
+  .cc-tip {
+    font-size: 10px;
+    padding: 4px 6px;
+    line-height: 1.4;
+  }
+  .cc-tip-block {
+    display: none;
+  }
+  .cc-foot {
+    flex-wrap: nowrap;
+    padding-top: 4px;
+    gap: 10px;
+  }
+  .cc-src {
+    white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+  }
+}
+@media (max-height: 430px) and (max-width: 560px) {
+  .cc-locked {
+    display: none;
+  }
+}
+@media (max-height: 430px) and (max-width: 520px) {
+  .cc-imd,
+  .cc-foot {
+    display: none;
+  }
+}
+@media (max-height: 430px) and (max-width: 340px) {
+  .cc-readout {
+    gap: 0 8px;
+  }
+  .cc-pill {
+    font-size: 11px;
+    padding: 0 4px;
+  }
+  .cc-ranges button {
+    padding: 2px 4px;
+  }
+}
+@media (max-height: 225px) {
+  .cc-foot {
+    display: none;
   }
 }
