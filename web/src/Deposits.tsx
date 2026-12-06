@@ -73,8 +73,6 @@ const stamp = (t: number) => new Date(t * 1000).toISOString().replace("T", " ").
 type Load = { state: "loading" } | { state: "ready"; data: Collateral } | { state: "failed"; error: string };
 /** idle: the bare prompt; running: the output lines, waiting for the data if it is not in yet; done: the readout. */
 type Phase = "idle" | "running" | "done";
-const reducedMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-const VAULT_SHORT = "0x0b69…EF82";
 /** A click on these is theirs (the mark, the sound, the ranges, the link), never a run. */
 const OWN_CLICK = "a, button, .cc-plot";
 
@@ -105,7 +103,6 @@ export function Deposits() {
   }, [refresh]);
 
   const [phase, setPhase] = useState<Phase>("idle");
-  const [step, setStep] = useState(0);
   const prompt = useRef<HTMLHeadingElement>(null);
   const run = useCallback(() => {
     if (phase === "done") return;
@@ -126,21 +123,9 @@ export function Deposits() {
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
   }, [phase, run]);
-  // The run: once the data is in, two output lines ~0.3 s apart, then the readout (all at once under reduced motion).
+  // The run: the readout appears as soon as the data is in (no output lines; a spinner only while it waits).
   useEffect(() => {
-    if (phase !== "running" || load.state !== "ready") return;
-    if (reducedMotion()) {
-      setStep(2);
-      setPhase("done");
-      return;
-    }
-    setStep(1);
-    const a = setTimeout(() => setStep(2), 280);
-    const b = setTimeout(() => setPhase("done"), 640);
-    return () => {
-      clearTimeout(a);
-      clearTimeout(b);
-    };
+    if (phase === "running" && load.state === "ready") setPhase("done");
   }, [phase, load.state]);
 
   const data = load.state === "ready" ? load.data : undefined;
@@ -190,36 +175,17 @@ export function Deposits() {
           $ <b>vault.collateral</b> --token sIMD --since launch
           {phase !== "done" && <span className="cc-cur" aria-hidden="true" />}
         </h1>
-        {phase === "running" && (
+        {phase === "running" && load.state !== "ready" && (
           <div className="cc-out" role="log" aria-live="polite">
-            <p>
-              reading vault {VAULT_SHORT}
-              {data && step >= 1 ? (
-                <>
-                  {" "}
-                  · block {data.head.block.toLocaleString("en-US")} <span className="cc-ok">✓</span>
-                </>
-              ) : load.state === "failed" ? (
-                <span className="cc-err"> ✗</span>
-              ) : (
-                <span className="cc-spin" aria-label="waiting" />
-              )}
-            </p>
-            {data && step >= 2 && (
-              <p>
-                rebuilding history…{" "}
-                {data.points ? (
-                  <span className="cc-ok">ok · {data.points.length} points</span>
-                ) : (
-                  <span className="cc-err">unavailable · live amount only</span>
-                )}
-              </p>
-            )}
-            {load.state === "failed" && (
+            {load.state === "failed" ? (
               <>
                 <p className="cc-err">error: couldn't reach Ethereum ({load.error})</p>
                 <p className="cc-hint">press enter ↵ or tap to retry</p>
               </>
+            ) : (
+              <p>
+                <span className="cc-spin" aria-label="loading" />
+              </p>
             )}
           </div>
         )}

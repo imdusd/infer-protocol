@@ -117,13 +117,12 @@ test("before it runs, the card is only the mark and the prompt", async () => {
   await page.close();
 });
 
-test("Enter runs it: the output lines, then the readout and chart", async () => {
+test("Enter runs it: straight to the readout and chart, no output lines", async () => {
   const { page } = await open();
   await page.waitForTimeout(800);
   await page.keyboard.press("Enter");
-  await page.waitForSelector(".cc-out");
-  assert.match(await page.locator(".cc-out").innerText(), /reading vault 0x0b69…EF82/);
   await revealed(page);
+  assert.equal((await page.content()).includes("reading vault"), false, "no loading text");
   assert.match(await page.locator(".cc-big").innerText(), /^15/);
   assert.equal(await page.locator(".cc-cur").count(), 0);
   assert.equal(await page.locator("a").count(), 1, "the INFER mark is the only link after the run too");
