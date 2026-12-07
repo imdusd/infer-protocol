@@ -147,6 +147,8 @@ const jsonResponse = (body, type, request) =>
       "cache-control": "public, max-age=3600",
       "access-control-allow-origin": "*",
       "x-content-type-options": "nosniff",
+      // Machine-readable descriptions: agents fetch them; search engines need not list them.
+      "x-robots-tag": "noindex",
     },
   });
 
