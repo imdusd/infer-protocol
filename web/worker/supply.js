@@ -65,6 +65,8 @@ const headers = (type) => ({
   "Content-Type": type,
   "Cache-Control": "public, max-age=60",
   "Access-Control-Allow-Origin": "*",
+  // Plain numbers for listings, not pages: Google called the circulating-supply ones soft 404s.
+  "X-Robots-Tag": "noindex",
 });
 
 /** The /supply routes; null for any other path. */

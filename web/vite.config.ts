@@ -13,7 +13,7 @@ import { renderDocs, socialTags } from "./scripts/docs-pages.mjs";
 // @ts-expect-error plain ESM build script without types
 import { inferLlms } from "./scripts/infer-llms.mjs";
 // @ts-expect-error plain ESM build script without types
-import { buildSummary, changedOn, headingOnly, homeLd, homeSummary, inferLd, inferSummary, robotsTxt, statsLd, statsSummary, urlEntry, withSummary } from "./scripts/seo.mjs";
+import { buildSummary, changedOn, homeLd, homeSummary, inferLd, inferSummary, linksSummary, robotsTxt, statsLd, statsSummary, terminalSummary, urlEntry, withSummary } from "./scripts/seo.mjs";
 // @ts-expect-error plain ESM build script without types
 import { renderBlog } from "./scripts/blog-pages.mjs";
 import react from "@vitejs/plugin-react";
@@ -152,6 +152,13 @@ const buildPageHeaders = (scriptHashes: string[], connect: string[]) =>
 `)
     .join("");
 
+/** The site's data files: programs read them; search engines need not list them (they filled Search Console's not-indexed report). */
+const DATA_HEADERS = ["/imd-deployment.json", "/abi/*", "/rpc-allow.json"]
+  .map((p) => `${p}
+  X-Robots-Tag: noindex
+`)
+  .join("");
+
 const walk = (dir: string): string[] =>
   readdirSync(dir).flatMap((n) => {
     const p = resolve(dir, n);
@@ -248,7 +255,7 @@ function publicSite(): Plugin {
           terminal,
           withSummary(
             app.replace("</head>", `${socialTags(SITE, `${SITE}/terminal/`, "imdUSD Terminal: borrow, redeem and govern the stablecoin", appAbout, { type: "website" })}</head>`),
-            headingOnly("imdUSD terminal"),
+            terminalSummary(),
           ),
         );
       }
@@ -259,8 +266,8 @@ function publicSite(): Plugin {
       writeFileSync(
         links,
         withSummary(
-          linksPage.replace("</head>", `${socialTags(SITE, `${SITE}/links/`, "imdUSD links", linksAbout, { type: "website" })}</head>`),
-          headingOnly("imdUSD links"),
+          linksPage.replace("</head>", `${socialTags(SITE, `${SITE}/links/`, "imdUSD links: official site, docs, token and contacts", linksAbout, { type: "website" })}</head>`),
+          linksSummary(),
         ),
       );
       // /build/: their canonical URLs and social cards (every public build has them).
@@ -311,7 +318,7 @@ function publicSite(): Plugin {
           [],
           false,
           [CF_ANALYTICS.script],
-        ) + buildPageHeaders([...hashes], ["'self'", CF_ANALYTICS.report, ...(LAUNCH ? launchConnect() : [])]),
+        ) + buildPageHeaders([...hashes], ["'self'", CF_ANALYTICS.report, ...(LAUNCH ? launchConnect() : [])]) + DATA_HEADERS,
       );
     },
   };

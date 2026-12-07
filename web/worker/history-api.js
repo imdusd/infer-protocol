@@ -47,10 +47,11 @@ const CORS = {
   "access-control-allow-headers": "content-type",
   "access-control-max-age": "86400",
 };
+// noindex: data for programs, not a page to list in search (it filled Search Console's not-indexed report).
 const json = (body, status = 200, cache = "no-store", extra = {}) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": cache, "x-content-type-options": "nosniff", ...CORS, ...extra },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": cache, "x-content-type-options": "nosniff", "x-robots-tag": "noindex", ...CORS, ...extra },
   });
 const bad = (error) => json({ error }, 400);
 const hex = (n) => `0x${n.toString(16)}`;

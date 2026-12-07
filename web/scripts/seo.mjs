@@ -140,9 +140,6 @@ export const withSummary = (html, body) => {
   return html.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
 };
 
-/** Only the page's heading, unseen, for a page whose own one is drawn by React: it adds nothing to the first paint. */
-export const headingOnly = (h1) => `<h1 class="sr-only">${esc(h1)}</h1>`;
-
 export const homeSummary = () =>
   summary(
     "imdUSD",
@@ -194,6 +191,47 @@ export const buildSummary = () =>
       ["https://github.com/imdusd/imdusd-keeper", "The open-source keeper"],
       ["/docs/overview/the-peg-pool/", "The peg pool"],
       ["/docs/reference/contracts-and-addresses/", "Contracts and addresses"],
+    ],
+  );
+
+export const terminalSummary = () =>
+  summary(
+    "imdUSD Terminal",
+    [
+      "The imdUSD terminal is where you borrow, repay, redeem, keep and govern imdUSD, the dollar stablecoin on Ethereum borrowed against staked IMD. It is a static page that reads the contracts directly, with no backend: anyone can read every figure, and a browser wallet is needed only to act.",
+      "Monitor tabs show the protocol as it stands: the loan book, which places every open position by its collateral ratio (liquidatable, redeemable or safe); the oracle, with the primary, spot and market prices of IMD; and the backing behind each imdUSD, which redemption pays against.",
+      "Desk tabs are where you act: deposit IMD or sIMD and borrow imdUSD, repay or add collateral to keep a position safe, redeem imdUSD for sIMD worth up to $1 each less the fee, mark and liquidate positions below the required ratio as a keeper, and apply a governance change once its timelock delay has passed.",
+      "Every action is simulated before you sign. If the contract would refuse it, the terminal says why with the figure that blocked you, and a review shows the contract, function and inputs before your wallet is asked.",
+    ],
+    [
+      ["/docs/guides/use-the-terminal/", "Use the terminal"],
+      ["/docs/guides/open-a-position/", "Open a position"],
+      ["/docs/guides/manage-and-protect-a-position/", "Manage and protect a position"],
+      ["/docs/guides/redeem/", "Redeem imdUSD"],
+      ["/docs/keepers/mark-and-liquidate/", "Mark and liquidate"],
+      ["/docs/governance/timelock-and-proposals/", "Timelock and proposals"],
+      ["/stats/", "Live stats"],
+    ],
+  );
+
+export const linksSummary = () =>
+  summary(
+    "imdUSD links",
+    [
+      "Every official imdUSD link in one place. imdUSD is a dollar stablecoin on Ethereum, borrowed against staked IMD and priced by panels of AI agents whose answers are checked on chain. Check an address here before you send to it.",
+      "The protocol: the website, the terminal for borrowing, redeeming and liquidating, live stats on the peg, the loan book and the Treasury, the docs, and the whitepaper. The token: INFER, the protocol's token, where to claim, swap and stake it, and its tokenomics.",
+      "Elsewhere: imdUSD on X, the source code for the contracts, sites and docs on GitHub, and IdentityMD, the agent network whose panels price imdUSD. To reach the team, write to the address on this page.",
+    ],
+    [
+      ["/", "imdUSD website"],
+      ["/terminal/", "Terminal"],
+      ["/stats/", "Live stats"],
+      ["/docs/", "Docs"],
+      ["https://whitepaper.imdusd.com/", "Whitepaper"],
+      [`${INFER_SITE}/`, "INFER, the protocol's token"],
+      ["https://x.com/imdusd", "imdUSD on X"],
+      ["https://github.com/imdusd/infer-protocol", "Source code"],
+      ["https://imd.fun/", "IdentityMD"],
     ],
   );
 
