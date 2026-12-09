@@ -1,6 +1,7 @@
-// worker/rpc.js's archive lane: calls reaching past ARCHIVE_DEPTH go to the keyed archive secrets (INFURA_RPC_URL,
-// NODEREAL_RPC_URL), then RPC_UPSTREAMS, then keyless archive gateways; recent calls never touch the archive keys,
-// and no secret URL ever reaches a visitor.
+// worker/rpc.js's archive lane: calls reaching past ARCHIVE_DEPTH go to the keyed archive secrets (BLOCKPI_RPC_URL,
+// INFURA_RPC_URL), then RPC_UPSTREAMS, then keyless archive gateways; recent calls never touch the archive keys,
+// and no secret URL ever reaches a visitor. NODEREAL_RPC_URL is set in env() on purpose: it is no longer read,
+// so every test here also shows a leftover NodeReal secret is never asked.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { handleRpc, resetAllowlist, resetBench } from "../worker/rpc.js";
@@ -126,28 +127,41 @@ test("without the archive secrets, old calls go to RPC_UPSTREAMS then the keyles
 
 test("a rate limit or a too-wide answer moves to the next upstream; a revert is an answer", async () => {
   fresh();
-  let infura = () => new Response("", { status: 429 });
-  let nodereal = () => ({ jsonrpc: "2.0", id: 1, error: { code: -32005, message: "query returned more than 10000 results" } });
-  const up = upstream((url) => (url === INFURA ? infura() : url === NODEREAL ? nodereal() : undefined));
+  let blockpi = () => new Response("", { status: 429 });
+  let infura = () => ({ jsonrpc: "2.0", id: 1, error: { code: -32005, message: "query returned more than 10000 results" } });
+  const up = upstream((url) => (url === BLOCKPI ? blockpi() : url === INFURA ? infura() : undefined));
   const deps = { fetch: up.fetch, cache: memCache() };
-  const r = await post(logs(HEAD - 50_000), deps);
+  const e = env({ BLOCKPI_RPC_URL: BLOCKPI });
+  const r = await post(logs(HEAD - 50_000), deps, e);
   assert.ok(Array.isArray(r.body.result));
-  assert.deepEqual(up.to("eth_getLogs"), [INFURA, NODEREAL, KEYED]);
-  // Infura is benched (briefly) for old logs; NodeReal was only asked something too wide for it, so it is first now.
+  assert.deepEqual(up.to("eth_getLogs"), [BLOCKPI, INFURA, KEYED]);
+  // BlockPI is benched (briefly) for old logs; Infura was only asked something too wide for it, so it is first now.
   up.calls.length = 0;
-  nodereal = () => undefined;
-  await post(logs(HEAD - 40_000), deps);
-  assert.deepEqual(up.to("eth_getLogs"), [NODEREAL]);
+  infura = () => undefined;
+  await post(logs(HEAD - 40_000), deps, e);
+  assert.deepEqual(up.to("eth_getLogs"), [INFURA]);
   // A revert whose reason looks like provider trouble is still the chain's answer.
   up.calls.length = 0;
-  infura = () => ({ jsonrpc: "2.0", id: 1, error: { code: 3, message: "execution reverted: header not found", data: "0x08c379a0" } });
+  blockpi = () => ({ jsonrpc: "2.0", id: 1, error: { code: 3, message: "execution reverted: header not found", data: "0x08c379a0" } });
   resetBench();
-  const rev = await post(callAt(HEAD - 1_000), deps);
+  const rev = await post(callAt(HEAD - 1_000), deps, e);
   assert.equal(rev.body.error.code, 3);
-  assert.deepEqual(up.to("eth_call"), [INFURA]);
+  assert.deepEqual(up.to("eth_call"), [BLOCKPI]);
 });
 
-test("BLOCKPI_RPC_URL, when set, leads the archive lane; Infura and NodeReal follow; recent calls never see it", async () => {
+test("NODEREAL_RPC_URL is never asked, even when every other upstream fails (removed: TLS 1.2 only, no post-quantum key exchange)", async () => {
+  fresh();
+  const up = upstream((url, body) => (body.method === "eth_blockNumber" ? undefined : new Response("", { status: 503 })));
+  const deps = { fetch: up.fetch, cache: memCache() };
+  const e = env({ BLOCKPI_RPC_URL: BLOCKPI });
+  await post(logs(HEAD - 50_000), deps, e);
+  await post(callAt(HEAD - 1_000), deps, e);
+  await post(callAt(HEAD - 1), deps, e);
+  assert.ok(up.calls.length > 0);
+  assert.ok(up.calls.every((c) => c.url !== NODEREAL), JSON.stringify(up.calls));
+});
+
+test("BLOCKPI_RPC_URL, when set, leads the archive lane; Infura follows; recent calls never see it", async () => {
   fresh();
   const up = upstream((url) => (url === BLOCKPI ? new Response("", { status: 429 }) : undefined));
   const deps = { fetch: up.fetch, cache: memCache() };
@@ -181,7 +195,7 @@ test("no secret URL or key reaches a visitor, even when providers quote them", a
       ? undefined
       : url === INFURA
         ? new Error(`fetch to ${url} failed`)
-        : url === NODEREAL
+        : url === BLOCKPI
           ? { jsonrpc: "2.0", id: 1, error: { code: -32000, message: `archive unavailable for key ${url.split("/").pop()}` } }
           : url === KEYED
             ? new Error(`connect ECONNREFUSED ${url}`)
@@ -192,7 +206,8 @@ test("no secret URL or key reaches a visitor, even when providers quote them", a
   const log = console.log;
   console.log = (...a) => logged.push(a.join(" "));
   try {
-    const rs = [await post(logs(HEAD - 50_000), deps), await post(callAt(HEAD - 1_000), deps), await post(callAt(HEAD - 1), deps)];
+    const e = env({ BLOCKPI_RPC_URL: BLOCKPI });
+    const rs = [await post(logs(HEAD - 50_000), deps, e), await post(callAt(HEAD - 1_000), deps, e), await post(callAt(HEAD - 1), deps, e)];
     // The last provider tried for a recent call is a public one; force a keyed message to be the last one too.
     fresh();
     const only = upstream((url, body) => (body.method === "eth_blockNumber" ? undefined : new Error(`timeout calling ${url}`)));

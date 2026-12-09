@@ -25,8 +25,8 @@
   "workers_dev": false,
   // Secrets (wrangler secret put, never in this file; worker/rpc.js): RPC_UPSTREAMS (keyed providers for every call,
   // comma-separated), and the optional ARCHIVE LANE keys BLOCKPI_RPC_URL (https://ethereum.blockpi.network/v1/rpc/<key>, archive mode on),
-  // INFURA_RPC_URL (https://mainnet.infura.io/v3/<key>) and
-  // NODEREAL_RPC_URL (https://eth-mainnet.nodereal.io/v1/<key>), used only for calls older than ~100 blocks.
+  // and INFURA_RPC_URL (https://mainnet.infura.io/v3/<key>), used only for calls older than ~100 blocks.
+  // NODEREAL_RPC_URL is no longer read (worker/rpc.js: TLS 1.2 only, no post-quantum key exchange).
   // Cloudflare creates the DNS records and certificates for custom domains itself.
   // /rpc per visitor (keyed by IP): requests, and calls that miss the cache. The terminal makes ~22 uncached calls
   // per 15-second refresh (~90/min) and more on first load and around actions, so twice infer.imdusd.com's 120.
