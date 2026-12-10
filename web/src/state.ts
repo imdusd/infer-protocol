@@ -449,6 +449,7 @@ export async function snapshot(
       },
       account,
       bn,
+      targets.gem.address,
     ).catch((): "unreadable" => "unreadable"),
   ]);
 

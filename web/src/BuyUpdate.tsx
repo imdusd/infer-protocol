@@ -4,6 +4,7 @@ import type { Runtime } from "./config";
 import type { Snapshot } from "./state";
 import { Action, Info, type Actions } from "./actions";
 import { exact, fmt, message } from "./math";
+import { planPayment } from "./payUpdate";
 
 // Buying a price update through the protocol's OracleAsker. The asker pays IdentityMD's on-chain Intake and
 // delivers the answer through SwarmRelay; the feed checks it like any other attestation. When the asker's own
@@ -26,6 +27,12 @@ const erc20 = parseAbi([
   "function approve(address, uint256) returns (bool)",
   "function transfer(address, uint256) returns (bool)",
 ]);
+// The staking vault (sIMD) as a wallet uses it here: what it can unstake now, and unstaking an exact IMD amount.
+const stakeAbi = parseAbi([
+  "function asset() view returns (address)",
+  "function maxWithdraw(address owner) view returns (uint256)",
+  "function withdraw(uint256 assets, address receiver, address owner) returns (uint256)",
+]);
 
 export type AskerState = {
   price: bigint;
@@ -47,6 +54,10 @@ export type AskerState = {
   held: bigint;
   balance?: bigint;
   allowance?: bigint;
+  /** The wallet's own staked pay token (sIMD in the wallet, not collateral locked in the vault): the staking vault
+   * and the IMD it lets this wallet unstake right now. Absent when the collateral is not a share of the pay token,
+   * or the vault did not answer: the purchase is then offered from the wallet's IMD alone, as before. */
+  staked?: { token: Address; unstakable: bigint };
 };
 
 export async function readAsker(
@@ -54,6 +65,8 @@ export async function readAsker(
   feeds: Record<string, Address>,
   account: Address | undefined,
   blockNumber: bigint,
+  /** The vault's collateral token: when it is a staking share of the pay token, it can pay for an update. */
+  gem?: Address,
 ): Promise<AskerState | undefined> {
   const cfg = r.config.oracleAsker;
   if (!cfg) return undefined;
@@ -129,6 +142,21 @@ export async function readAsker(
         blockNumber,
       }),
     ]);
+  if (account && gem)
+    // Optional: any failure here (plain collateral, a vault without maxWithdraw, a failed read) only withholds the
+    // offer to pay from staked IMD. It never blocks or changes a purchase from the wallet's IMD.
+    state.staked = await (async () => {
+      const asset = await r.client.readContract({ address: gem, abi: stakeAbi, functionName: "asset", blockNumber });
+      if (asset.toLowerCase() !== payToken.toLowerCase()) return undefined;
+      const unstakable = await r.client.readContract({
+        address: gem,
+        abi: stakeAbi,
+        functionName: "maxWithdraw",
+        args: [account],
+        blockNumber,
+      });
+      return { token: gem, unstakable };
+    })().catch(() => undefined);
   return state;
 }
 
@@ -220,7 +248,7 @@ export function BuyUpdate({
   const free = toBuy.filter((n) => a.free?.[n]);
   const paid = toBuy.filter((n) => !a.free?.[n]);
   const total = a.price * BigInt(paid.length || 1);
-  const short = a.allowance === undefined || a.allowance < total;
+  const pay = planPayment({ total, balance: a.balance, allowance: a.allowance, unstakable: a.staked?.unstakable });
   const what = paid.length > 1 ? `${paid.length} updates` : "an update";
   const blocked = hold
     ? hold
@@ -234,15 +262,23 @@ export function BuyUpdate({
           ? ""
           : a.price === 0n
             ? "The request contract is not selling updates right now."
-            : a.balance !== undefined && a.balance < total
-              ? `This costs ${fmt(total)} IMD; this wallet holds ${fmt(a.balance)}.`
+            : pay.missing > 0n
+              ? a.staked?.unstakable
+                ? `This costs ${fmt(total)} IMD; this wallet holds ${fmt(a.balance)} IMD and can unstake ${fmt(a.staked.unstakable)} more from its sIMD.`
+                : `This costs ${fmt(total)} IMD; this wallet holds ${fmt(a.balance)}.`
               : "";
+  // Said wherever the cost is: where the IMD comes from when the wallet's own is short.
+  const fromStake = pay.unstake
+    ? ` ${exact(pay.unstake)} IMD of it is unstaked from the sIMD in this wallet first${
+        a.balance ? ` (the wallet holds ${fmt(a.balance)} IMD)` : ""
+      }; sIMD locked as collateral is not touched.`
+    : "";
   const rest = paid.length ? ` Then this button buys ${names(paid)} from your wallet (${fmt(total)} IMD).` : "";
   const infoText = hold
     ? hold
     : free.length
       ? `The Treasury pays for the ${names(free.slice(0, 1))} update now (the protocol's rules allow it: a stale feed or a fall in IMD's price). You pay only gas.${rest}`
-      : `Pays ${fmt(total)} IMD from your wallet${paid.length > 1 ? `, in one transaction, for ${paid.length} answers` : " for a fresh answer"} from swarm panels, usually within minutes. No protocol funds are spent.`;
+      : `Pays ${fmt(total)} IMD from your wallet${paid.length > 1 ? `, in one transaction, for ${paid.length} answers` : " for a fresh answer"} from swarm panels, usually within minutes. No protocol funds are spent.${fromStake}`;
   return (
     <div className="buy-update">
       <Action
@@ -261,16 +297,31 @@ export function BuyUpdate({
               summary: `The Treasury pays for a fresh ${free[0]} answer under the protocol's rules; this wallet pays only gas. It arrives once a swarm panel answers, usually within minutes.`,
             };
           // Exactly the price, sent with the purchase: one signature when the wallet batches.
-          const before = short
-            ? [
-                {
-                  target: { address: a.payToken, abi: erc20 },
-                  fn: "approve",
-                  args: [cfg.address, total],
-                  label: `Approve exactly ${exact(total)} IMD for ${what}`,
-                },
-              ]
-            : undefined;
+          // Short of IMD but holding sIMD: exactly the shortfall is unstaked to this wallet first. Unstaking needs no
+          // approval (the wallet is the owner), and `withdraw` names the IMD amount, so the asker's exact pull is met.
+          const steps = [
+            ...(pay.unstake && a.staked && actions.account
+              ? [
+                  {
+                    target: { address: a.staked.token, abi: stakeAbi },
+                    fn: "withdraw",
+                    args: [pay.unstake, actions.account, actions.account],
+                    label: `Unstake exactly ${exact(pay.unstake)} IMD from your sIMD`,
+                  },
+                ]
+              : []),
+            ...(pay.approve
+              ? [
+                  {
+                    target: { address: a.payToken, abi: erc20 },
+                    fn: "approve",
+                    args: [cfg.address, total],
+                    label: `Approve exactly ${exact(total)} IMD for ${what}`,
+                  },
+                ]
+              : []),
+          ];
+          const before = steps.length ? steps : undefined;
           if (paid.length === 1)
             return {
               before,
@@ -278,7 +329,7 @@ export function BuyUpdate({
               target: { address: cfg.address, abi: askerAbi },
               fn: "askPaid",
               args: [s!.targets[paid[0]].address, cfg.requests[paid[0]], a.price],
-              summary: `Pay ${exact(a.price)} IMD from this wallet for a fresh ${paid[0]} answer. It arrives once a swarm panel answers, usually within minutes.`,
+              summary: `Pay ${exact(a.price)} IMD from this wallet for a fresh ${paid[0]} answer. It arrives once a swarm panel answers, usually within minutes.${fromStake}`,
             };
           return {
             before,
@@ -286,7 +337,7 @@ export function BuyUpdate({
             target: { address: cfg.address, abi: askerAbi },
             fn: "askPaidMany",
             args: [paid.map((n) => s!.targets[n].address), paid.map((n) => cfg.requests[n]), a.price],
-            summary: `Pay ${exact(total)} IMD from this wallet, in one transaction, for fresh ${paid.join(" and ")} answers. Each arrives once its swarm panel answers, usually within minutes of each other.`,
+            summary: `Pay ${exact(total)} IMD from this wallet, in one transaction, for fresh ${paid.join(" and ")} answers. Each arrives once its swarm panel answers, usually within minutes of each other.${fromStake}`,
           };
         }}
       />
