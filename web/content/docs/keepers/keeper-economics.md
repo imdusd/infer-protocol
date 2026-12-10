@@ -67,7 +67,7 @@ If you liquidate through `SwarmRelay`, also approve the relay to spend at least 
 
 ## Risks you carry
 
-- **Price risk on what you receive.** You are paid in sIMD, whose dollar value moves with IMD. You carry that risk until you sell, and unstaking takes at least one more block: sIMD received in a block cannot be unstaked in the same block.
+- **Price risk on what you receive.** You are paid in sIMD, whose dollar value moves with IMD. You carry that risk until you sell, and unstaking takes at least one more block: sIMD received in a block cannot be unstaked in the same block. The hold travels with the shares: the vault itself deposits on every `lock`, so if any deposit lands in the same block as your liquidation, an unstake in that block reverts with `RedeemMoreThanMax()`. Unstake and sell in a later block.
 - **Small positions.** Gas must cost less than the part of the bonus you keep.
 - **Races.** Other keepers can mark, liquidate or relay first, and you pay gas for a reverted transaction. Bundling with `relayAndBite` closes the gap between your price update and your liquidation, but not the race to get into a block.
 - **Stale or disagreeing feeds** halt every action that pays you.
