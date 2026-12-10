@@ -2,7 +2,7 @@ import { keccak256, parseAbi, type Address } from "viem";
 import { ORACLE_OUTAGE, outageHold } from "./outage";
 import type { Runtime } from "./config";
 import type { Snapshot } from "./state";
-import { Action, Info, type Actions } from "./actions";
+import { Action, Info, type Actions, type Request } from "./actions";
 import { exact, fmt, message } from "./math";
 import { planPayment } from "./payUpdate";
 
@@ -160,6 +160,134 @@ export async function readAsker(
   return state;
 }
 
+/** What buying an update for `all` would send from `account` right now, and why it cannot be sent if it cannot.
+ * One place for it, so the update button and the borrow form's "update, then borrow" send exactly the same thing.
+ * Undefined while the deployment names no asker or it did not answer. */
+export function planUpdate({
+  r,
+  s,
+  feeds: all,
+  account,
+  hold,
+}: {
+  r: Runtime;
+  s?: Snapshot;
+  feeds: string[];
+  account?: Address;
+  hold?: string;
+}): { blocked: string; infoText: string; request: () => Request; toBuy: string[] } | undefined {
+  const cfg = r.config.oracleAsker;
+  const a = s?.asker === "unreadable" ? undefined : s?.asker;
+  if (!cfg || !a) return undefined;
+  // A feed already on its way is skipped by the asker and not charged, so it is not paid for here either.
+  const toBuy = all.filter((n) => !a.inFlight[n]);
+  // Say what is actually true of a feed in flight: answered already (the asker's slot outlives the answer when the
+  // Intake's callback does not clear it) or still coming, and when the asker takes the next order.
+  const hhmm = (t?: bigint) => (t === undefined ? "" : `${new Date(Number(t) * 1000).toISOString().slice(11, 16)} UTC`);
+  const names = (ns: string[]) => ns.map((n) => (n === "NhiFeed" ? "NHI" : n.replace(/Feed$/, "").toLowerCase())).join(" and ");
+  const latest = (ns: string[], m: Record<string, bigint>) => ns.map((n) => m[n]).reduce((x, y) => (y > x ? y : x), 0n);
+  const inFlightNote = (() => {
+    const done = all.filter((n) => a.inFlight[n] && a.answered[n]);
+    const coming = all.filter((n) => a.inFlight[n] && !a.answered[n]);
+    const reopen = hhmm(latest(all, a.reopensAt));
+    if (coming.length)
+      return `An update for ${names(coming)} was ordered at ${hhmm(latest(coming, a.orderedAt))} and is on its way. If it stalls, ordering reopens at ${reopen}.`;
+    // Nothing in flight (the usual case): this note is never shown, and done[0] would not exist.
+    if (!done.length) return "";
+    return `${names(done)[0].toUpperCase() + names(done).slice(1)} ${done.length > 1 ? "were" : "was"} just updated (ordered at ${hhmm(latest(done, a.orderedAt))}). The oracle takes the next order for ${done.length > 1 ? "them" : "it"} after ${reopen}.`;
+  })();
+  // Feeds the Treasury pays for right now go first, one `ask` per click (the asker has no batch form of it); the
+  // rest are bought from this wallet as before, on the next click once the free one is in flight.
+  const free = toBuy.filter((n) => a.free?.[n]);
+  const paid = toBuy.filter((n) => !a.free?.[n]);
+  const total = a.price * BigInt(paid.length || 1);
+  const pay = planPayment({ total, balance: a.balance, allowance: a.allowance, unstakable: a.staked?.unstakable });
+  const what = paid.length > 1 ? `${paid.length} updates` : "an update";
+  const blocked = hold
+    ? hold
+    : all.some((n) => !cfg.requests?.[n])
+    ? "This deployment lists no request for this feed."
+    : all.some((n) => !a.ready[n])
+      ? "The configured request does not match the question this feed pins. Nothing will be sent."
+      : !toBuy.length
+        ? inFlightNote
+        : free.length
+          ? ""
+          : a.price === 0n
+            ? "The request contract is not selling updates right now."
+            : pay.missing > 0n
+              ? a.staked?.unstakable
+                ? `This costs ${fmt(total)} IMD; this wallet holds ${fmt(a.balance)} IMD and can unstake ${fmt(a.staked.unstakable)} more from its sIMD.`
+                : `This costs ${fmt(total)} IMD; this wallet holds ${fmt(a.balance)}.`
+              : "";
+  // Said wherever the cost is: where the IMD comes from when the wallet's own is short.
+  const fromStake = pay.unstake
+    ? ` ${exact(pay.unstake)} IMD of it is unstaked from the sIMD in this wallet first${
+        a.balance ? ` (the wallet holds ${fmt(a.balance)} IMD)` : ""
+      }; sIMD locked as collateral is not touched.`
+    : "";
+  const rest = paid.length ? ` Then this button buys ${names(paid)} from your wallet (${fmt(total)} IMD).` : "";
+  const infoText = hold
+    ? hold
+    : free.length
+      ? `The Treasury pays for the ${names(free.slice(0, 1))} update now (the protocol's rules allow it: a stale feed or a fall in IMD's price). You pay only gas.${rest}`
+      : `Pays ${fmt(total)} IMD from your wallet${paid.length > 1 ? `, in one transaction, for ${paid.length} answers` : " for a fresh answer"} from swarm panels, usually within minutes. No protocol funds are spent.${fromStake}`;
+  const request = (): Request => {
+    if (blocked) throw Error(blocked);
+    if (free.length)
+      return {
+        target: { address: cfg.address, abi: askerAbi },
+        fn: "ask",
+        args: [s!.targets[free[0]].address, cfg.requests[free[0]]],
+        summary: `The Treasury pays for a fresh ${free[0]} answer under the protocol's rules; this wallet pays only gas. It arrives once a swarm panel answers, usually within minutes.`,
+      };
+    // Exactly the price, sent with the purchase: one signature when the wallet batches.
+    // Short of IMD but holding sIMD: exactly the shortfall is unstaked to this wallet first. Unstaking needs no
+    // approval (the wallet is the owner), and `withdraw` names the IMD amount, so the asker's exact pull is met.
+    const steps = [
+      ...(pay.unstake && a.staked && account
+        ? [
+            {
+              target: { address: a.staked.token, abi: stakeAbi },
+              fn: "withdraw",
+              args: [pay.unstake, account, account],
+              label: `Unstake exactly ${exact(pay.unstake)} IMD from your sIMD`,
+            },
+          ]
+        : []),
+      ...(pay.approve
+        ? [
+            {
+              target: { address: a.payToken, abi: erc20 },
+              fn: "approve",
+              args: [cfg.address, total],
+              label: `Approve exactly ${exact(total)} IMD for ${what}`,
+            },
+          ]
+        : []),
+    ];
+    const before = steps.length ? steps : undefined;
+    if (paid.length === 1)
+      return {
+        before,
+        label: `Buy a fresh ${paid[0]} answer`,
+        target: { address: cfg.address, abi: askerAbi },
+        fn: "askPaid",
+        args: [s!.targets[paid[0]].address, cfg.requests[paid[0]], a.price],
+        summary: `Pay ${exact(a.price)} IMD from this wallet for a fresh ${paid[0]} answer. It arrives once a swarm panel answers, usually within minutes.${fromStake}`,
+      };
+    return {
+      before,
+      label: `Buy fresh ${paid.join(" and ")} answers`,
+      target: { address: cfg.address, abi: askerAbi },
+      fn: "askPaidMany",
+      args: [paid.map((n) => s!.targets[n].address), paid.map((n) => cfg.requests[n]), a.price],
+      summary: `Pay ${exact(total)} IMD from this wallet, in one transaction, for fresh ${paid.join(" and ")} answers. Each arrives once its swarm panel answers, usually within minutes of each other.${fromStake}`,
+    };
+  };
+  return { blocked, infoText, request, toBuy };
+}
+
 export function BuyUpdate({
   r,
   s,
@@ -225,60 +353,7 @@ export function BuyUpdate({
         />)}
       </div>
     );
-  const all = group ?? [feed];
-  // A feed already on its way is skipped by the asker and not charged, so it is not paid for here either.
-  const toBuy = all.filter((n) => !a.inFlight[n]);
-  // Say what is actually true of a feed in flight: answered already (the asker's slot outlives the answer when the
-  // Intake's callback does not clear it) or still coming, and when the asker takes the next order.
-  const hhmm = (t?: bigint) => (t === undefined ? "" : `${new Date(Number(t) * 1000).toISOString().slice(11, 16)} UTC`);
-  const names = (ns: string[]) => ns.map((n) => (n === "NhiFeed" ? "NHI" : n.replace(/Feed$/, "").toLowerCase())).join(" and ");
-  const latest = (ns: string[], m: Record<string, bigint>) => ns.map((n) => m[n]).reduce((x, y) => (y > x ? y : x), 0n);
-  const inFlightNote = (() => {
-    const done = all.filter((n) => a.inFlight[n] && a.answered[n]);
-    const coming = all.filter((n) => a.inFlight[n] && !a.answered[n]);
-    const reopen = hhmm(latest(all, a.reopensAt));
-    if (coming.length)
-      return `An update for ${names(coming)} was ordered at ${hhmm(latest(coming, a.orderedAt))} and is on its way. If it stalls, ordering reopens at ${reopen}.`;
-    // Nothing in flight (the usual case): this note is never shown, and done[0] would not exist.
-    if (!done.length) return "";
-    return `${names(done)[0].toUpperCase() + names(done).slice(1)} ${done.length > 1 ? "were" : "was"} just updated (ordered at ${hhmm(latest(done, a.orderedAt))}). The oracle takes the next order for ${done.length > 1 ? "them" : "it"} after ${reopen}.`;
-  })();
-  // Feeds the Treasury pays for right now go first, one `ask` per click (the asker has no batch form of it); the
-  // rest are bought from this wallet as before, on the next click once the free one is in flight.
-  const free = toBuy.filter((n) => a.free?.[n]);
-  const paid = toBuy.filter((n) => !a.free?.[n]);
-  const total = a.price * BigInt(paid.length || 1);
-  const pay = planPayment({ total, balance: a.balance, allowance: a.allowance, unstakable: a.staked?.unstakable });
-  const what = paid.length > 1 ? `${paid.length} updates` : "an update";
-  const blocked = hold
-    ? hold
-    : all.some((n) => !cfg.requests?.[n])
-    ? "This deployment lists no request for this feed."
-    : all.some((n) => !a.ready[n])
-      ? "The configured request does not match the question this feed pins. Nothing will be sent."
-      : !toBuy.length
-        ? inFlightNote
-        : free.length
-          ? ""
-          : a.price === 0n
-            ? "The request contract is not selling updates right now."
-            : pay.missing > 0n
-              ? a.staked?.unstakable
-                ? `This costs ${fmt(total)} IMD; this wallet holds ${fmt(a.balance)} IMD and can unstake ${fmt(a.staked.unstakable)} more from its sIMD.`
-                : `This costs ${fmt(total)} IMD; this wallet holds ${fmt(a.balance)}.`
-              : "";
-  // Said wherever the cost is: where the IMD comes from when the wallet's own is short.
-  const fromStake = pay.unstake
-    ? ` ${exact(pay.unstake)} IMD of it is unstaked from the sIMD in this wallet first${
-        a.balance ? ` (the wallet holds ${fmt(a.balance)} IMD)` : ""
-      }; sIMD locked as collateral is not touched.`
-    : "";
-  const rest = paid.length ? ` Then this button buys ${names(paid)} from your wallet (${fmt(total)} IMD).` : "";
-  const infoText = hold
-    ? hold
-    : free.length
-      ? `The Treasury pays for the ${names(free.slice(0, 1))} update now (the protocol's rules allow it: a stale feed or a fall in IMD's price). You pay only gas.${rest}`
-      : `Pays ${fmt(total)} IMD from your wallet${paid.length > 1 ? `, in one transaction, for ${paid.length} answers` : " for a fresh answer"} from swarm panels, usually within minutes. No protocol funds are spent.${fromStake}`;
+  const { blocked, infoText, request } = planUpdate({ r, s, feeds: group ?? [feed], account: actions.account, hold })!;
   return (
     <div className="buy-update">
       <Action
@@ -287,59 +362,7 @@ export function BuyUpdate({
         actions={actions}
         disabled={!!blocked}
         reason={hold ? (holdNote ?? "") : blocked}
-        request={() => {
-          if (blocked) throw Error(blocked);
-          if (free.length)
-            return {
-              target: { address: cfg.address, abi: askerAbi },
-              fn: "ask",
-              args: [s!.targets[free[0]].address, cfg.requests[free[0]]],
-              summary: `The Treasury pays for a fresh ${free[0]} answer under the protocol's rules; this wallet pays only gas. It arrives once a swarm panel answers, usually within minutes.`,
-            };
-          // Exactly the price, sent with the purchase: one signature when the wallet batches.
-          // Short of IMD but holding sIMD: exactly the shortfall is unstaked to this wallet first. Unstaking needs no
-          // approval (the wallet is the owner), and `withdraw` names the IMD amount, so the asker's exact pull is met.
-          const steps = [
-            ...(pay.unstake && a.staked && actions.account
-              ? [
-                  {
-                    target: { address: a.staked.token, abi: stakeAbi },
-                    fn: "withdraw",
-                    args: [pay.unstake, actions.account, actions.account],
-                    label: `Unstake exactly ${exact(pay.unstake)} IMD from your sIMD`,
-                  },
-                ]
-              : []),
-            ...(pay.approve
-              ? [
-                  {
-                    target: { address: a.payToken, abi: erc20 },
-                    fn: "approve",
-                    args: [cfg.address, total],
-                    label: `Approve exactly ${exact(total)} IMD for ${what}`,
-                  },
-                ]
-              : []),
-          ];
-          const before = steps.length ? steps : undefined;
-          if (paid.length === 1)
-            return {
-              before,
-              label: `Buy a fresh ${paid[0]} answer`,
-              target: { address: cfg.address, abi: askerAbi },
-              fn: "askPaid",
-              args: [s!.targets[paid[0]].address, cfg.requests[paid[0]], a.price],
-              summary: `Pay ${exact(a.price)} IMD from this wallet for a fresh ${paid[0]} answer. It arrives once a swarm panel answers, usually within minutes.${fromStake}`,
-            };
-          return {
-            before,
-            label: `Buy fresh ${paid.join(" and ")} answers`,
-            target: { address: cfg.address, abi: askerAbi },
-            fn: "askPaidMany",
-            args: [paid.map((n) => s!.targets[n].address), paid.map((n) => cfg.requests[n]), a.price],
-            summary: `Pay ${exact(total)} IMD from this wallet, in one transaction, for fresh ${paid.join(" and ")} answers. Each arrives once its swarm panel answers, usually within minutes of each other.${fromStake}`,
-          };
-        }}
+        request={request}
       />
       {info && (<Info
         label={label}

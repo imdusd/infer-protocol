@@ -53,8 +53,9 @@ import {
   money,
 } from "./math";
 import { useEns, ensName, displayName } from "./ens";
-import { PriceStatus } from "./PriceStatus";
-import { OracleTopUp } from "./BuyUpdate";
+import { PriceStatus, useUpdateAdvice } from "./PriceStatus";
+import { OracleTopUp, planUpdate } from "./BuyUpdate";
+import { type BorrowIntent, intentStage, loadIntent, pausedWhy, storeIntent } from "./borrowIntent";
 import { describePending, utc, countdown, CHANGE_KINDS } from "./governance";
 import { loopAvailable } from "./loop-where";
 // The two windows load when opened: neither is needed to draw the terminal.
@@ -281,6 +282,78 @@ export function Position({
   // What a draw may add: the ratio's room, and no more than the vault's ceiling has left.
   const room = byRatio !== undefined && cap ? (byRatio < cap.left ? byRatio : cap.left) : byRatio;
   const free = keep !== undefined && held !== undefined ? (held > keep ? held - keep : 0n) : undefined;
+  // The borrow as its review shows it, from the form or from a borrow that waited for the price.
+  const borrowWarn = (a: unknown) => {
+    if (!sized || typeof a !== "bigint") return;
+    const after = ratioPercent(held, debt + a, price);
+    return after !== undefined && after < v.mat + BORROW_WARN
+      ? `This leaves your position at ${after}%, ${after < v.mat ? "under" : after === v.mat ? "exactly at" : "just above"} the ${v.mat}% minimum. ` +
+          `The stability fee adds debt every block, so ${after < v.mat ? "the vault will refuse it" : "it can be marked for liquidation within minutes"}; ` +
+          `a liquidation pays the liquidator a bonus out of your collateral. Borrow less or deposit more to stay above ${String(v.mat + BORROW_BUFFER)}%.`
+      : undefined;
+  };
+  // Borrow when the price lands (borrowIntent.ts). While price actions are paused the borrow form still takes an
+  // amount: it orders the update, remembers the borrow in this tab, and opens the borrow's review once the feeds are
+  // fresh. The viewer signs both; nothing is sent on their behalf.
+  const chainNow = s?.timestamp ?? 0n;
+  const { advice } = useUpdateAdvice(r, s, chainNow);
+  const vaultAddress = t?.ParameterizedVault.address;
+  const [intent, setIntent] = useState<BorrowIntent>();
+  const [landed, setLanded] = useState("");
+  useEffect(() => {
+    setIntent(
+      actions.account && vaultAddress
+        ? loadIntent({ account: actions.account, chainId: r.config.chainId, vault: vaultAddress })
+        : undefined,
+    );
+  }, [actions.account, vaultAddress, r.config.chainId]);
+  const keepIntent = (i?: BorrowIntent) => {
+    setIntent(i);
+    storeIntent(i);
+  };
+  const stage = intent && s ? intentStage(intent, { fresh, capReached: !!cap?.reached, now: chainNow }) : undefined;
+  const idle = actions.ready && !actions.busy && !actions.reviewing;
+  useEffect(() => {
+    if (!intent || !stage || stage === "waiting") return;
+    const wanted = `${fmt(BigInt(intent.amount))} ${unit()}`;
+    if (stage === "expired" || stage === "capped") {
+      keepIntent(undefined);
+      setLanded(
+        stage === "expired"
+          ? `The borrow of ${wanted} you asked for waited over two hours for a fresh price and was dropped. Nothing was sent.`
+          : `The price landed, but the borrowing cap is reached, so the borrow of ${wanted} was dropped. Nothing was sent.`,
+      );
+      return;
+    }
+    // Ready: wait until nothing else is being reviewed or sent, then open the borrow's review once.
+    if (!idle || !t) return;
+    const a = BigInt(intent.amount);
+    keepIntent(undefined);
+    setAct("borrow");
+    setLanded("");
+    actions
+      .run("borrow", {
+        target: t.ParameterizedVault,
+        fn: "draw",
+        args: [a],
+        warning: borrowWarn(a),
+        summary: `Add ${unit()} debt to your position: the ${exact(a)} ${unit()} you asked to borrow once the price was fresh.`,
+      })
+      .catch((e) =>
+        setLanded(`The price landed, but the borrow of ${wanted} was not prepared: ${message(e)} Nothing was sent.`),
+      );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, idle, intent?.amount]);
+  // A confirmed transaction makes the last outcome note old news.
+  useEffect(() => setLanded(""), [actions.confirmed]);
+  const paused = !fresh && !cap?.reached;
+  const why = paused && s ? pausedWhy(s.feeds, v.skew as bigint | undefined, chainNow) : "";
+  // What "Update price" would send now: the price and spot first, network health when it is the one that is old.
+  const wanted = advice.buy.length ? advice.buy : advice.health ? ["NhiFeed"] : [];
+  const update = paused && wanted.length ? planUpdate({ r, s, feeds: wanted, account: actions.account, hold: advice.wait }) : undefined;
+  const canOrder = !!update && !update.blocked;
+  const asker = s?.asker === "unreadable" ? undefined : s?.asker;
+  const onItsWay = ["PriceFeed", "SpotFeed", "NhiFeed"].some((n) => asker?.inFlight[n] && !asker.answered[n]);
   return (
     <>
       <Col label="Your position">
@@ -462,7 +535,48 @@ export function Position({
           </>
         )}
         {act === "borrow" && <CeilingNotice v={v} />}
-        {act === "borrow" && (
+        {act === "borrow" && landed && (
+          <p className="notice" role="status">
+            {landed}
+          </p>
+        )}
+        {act === "borrow" && intent && stage === "ready" && (
+          // Fresh, but the review cannot open yet: the wallet is not ready, or another review is open.
+          <div className="notice borrow-wait" role="status">
+            <p>
+              <strong>
+                The price is fresh. Your borrow of {fmt(BigInt(intent.amount))} {unit()} is ready to review.
+              </strong>{" "}
+              {!actions.ready
+                ? actions.reason
+                : "Its review opens as soon as the current action is finished or closed."}{" "}
+              Nothing is sent until you sign it.
+            </p>
+            <button type="button" onClick={() => keepIntent(undefined)}>
+              Drop this borrow
+            </button>
+          </div>
+        )}
+        {act === "borrow" && intent && stage === "waiting" && (
+          <div className="notice borrow-wait" role="status">
+            <p>
+              <strong>
+                Waiting for a fresh price to borrow {fmt(BigInt(intent.amount))} {unit()}.
+              </strong>{" "}
+              {onItsWay
+                ? "An update is on its way; swarm panels usually answer within minutes."
+                : canOrder
+                  ? "No update is on its way yet: order one with the update button above."
+                  : (update?.blocked ?? advice.wait ?? "It will be offered as soon as anyone updates the price.")}{" "}
+              The borrow's review opens here as soon as borrowing reopens, and nothing is sent until you sign it. Keep
+              this tab open and in view.
+            </p>
+            <button type="button" onClick={() => keepIntent(undefined)}>
+              Stop waiting
+            </button>
+          </div>
+        )}
+        {act === "borrow" && !(intent && (stage === "waiting" || stage === "ready")) && (
           <ActionForm
             id="borrow"
             label="Review borrow"
@@ -471,21 +585,36 @@ export function Position({
             fn="draw"
             fields={[{ ...amt(`Borrow ${unit()}`), balance: { ...stable, amount: room, label: "Available" } }]}
             summary={`Add ${unit()} debt to your position.`}
-            warn={([a]) => {
-              if (!sized || typeof a !== "bigint") return;
-              const after = ratioPercent(held, debt + a, price);
-              return after !== undefined && after < v.mat + BORROW_WARN
-                ? `This leaves your position at ${after}%, ${after < v.mat ? "under" : after === v.mat ? "exactly at" : "just above"} the ${v.mat}% minimum. ` +
-                    `The stability fee adds debt every block, so ${after < v.mat ? "the vault will refuse it" : "it can be marked for liquidation within minutes"}; ` +
-                    `a liquidation pays the liquidator a bonus out of your collateral. Borrow less or deposit more to stay above ${String(v.mat + BORROW_BUFFER)}%.`
-                : undefined;
-            }}
+            warn={([a]) => borrowWarn(a)}
             after={([a]) => <PositionAfter s={s} dDebt={a as bigint} />}
-            disabled={!fresh || !!cap?.reached}
+            disabled={!!cap?.reached || (paused && !actions.account)}
             reason={
               cap?.reached
                 ? "The borrowing cap is reached: no new debt until borrowers repay or governance raises it."
-                : "Fresh, agreeing price feeds are required."
+                : why || "Fresh, agreeing price feeds are required."
+            }
+            hold={
+              paused && actions.account && vaultAddress
+                ? {
+                    label: canOrder ? "Update price, then borrow" : "Borrow when the price lands",
+                    note:
+                      `${why || "Borrowing is paused until the price feeds are fresh and agree."} ` +
+                      (canOrder
+                        ? "This orders the update first (you review and sign it), then opens the borrow's review when the price lands. Amounts here are at the last price."
+                        : `${update?.blocked ?? (onItsWay ? "An update is already on its way." : "")} This remembers the borrow and opens its review when the price lands. Amounts here are at the last price.`),
+                    run: async ([a]) => {
+                      setLanded("");
+                      keepIntent({
+                        account: actions.account!,
+                        chainId: r.config.chainId,
+                        vault: vaultAddress,
+                        amount: String(a),
+                        at: Number(chainNow),
+                      });
+                      if (canOrder) await actions.run("borrow-update", update!.request());
+                    },
+                  }
+                : undefined
             }
           />
         )}

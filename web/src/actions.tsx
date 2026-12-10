@@ -62,6 +62,8 @@ export type Actions = {
   confirmed?: number;
   /** The control whose review the last confirmation came from. */
   confirmedId?: string;
+  /** A review is open. Nothing should open another over it on its own. */
+  reviewing?: boolean;
 };
 /** How long an action's error stays before it slides away. */
 export const ERROR_LIFETIME_MS = 10_000;
@@ -224,6 +226,7 @@ export function ActionForm({
   warn,
   after,
   request,
+  hold,
 }: {
   id: string;
   label: string;
@@ -242,6 +245,9 @@ export function ActionForm({
   after?: (args: unknown[]) => ReactNode;
   /** Builds the request from the parsed inputs instead of `target`/`fn`/`mapArgs`, e.g. to add `before` steps. */
   request?: (args: unknown[]) => Request;
+  /** The action cannot be sent yet, but the form still takes the inputs: the button reads `label` and hands the
+   * parsed inputs to `run` instead of opening this action's review, and `note` says what will happen. */
+  hold?: { label: string; note: string; run: (args: unknown[]) => Promise<void> | void };
 }) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
@@ -284,6 +290,7 @@ export function ActionForm({
               throw error;
             }
           });
+          if (hold) return void (await hold.run(args));
           await actions.run(id, request ? { explain, warning: warn?.(args), ...request(args) } : {
             target,
             fn,
@@ -322,7 +329,7 @@ export function ActionForm({
         type="submit"
         disabled={!actions.ready || !!actions.busy || disabled || !target}
       >
-        {actions.busy === id ? "Processing…" : label}
+        {actions.busy === id ? "Processing…" : (hold?.label ?? label)}
       </button>
       {preview}
       <p id={`${id}-feedback`} className="action-note">
@@ -332,6 +339,8 @@ export function ActionForm({
           reason
         ) : !actions.ready ? (
           actions.reason
+        ) : hold ? (
+          hold.note
         ) : preview ? (
           ""
         ) : (

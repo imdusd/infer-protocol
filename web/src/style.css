@@ -434,6 +434,9 @@ form > button,
   line-height: 1.6;
   margin-block: 10px;
 }
+.borrow-wait button {
+  margin-top: 4px;
+}
 .quote {
   border-top: 1px solid var(--control);
   margin-top: 12px;

@@ -468,6 +468,7 @@ function Terminal({ r }: { r: Runtime }) {
     atomic,
     confirmed,
     confirmedId,
+    reviewing: !!review,
   };
   /** Waits for a sent transaction. Only "it ran" returns; anything else stops whatever was to follow it. */
   async function confirm(hash: Hash, label: string, onLanded?: () => void): Promise<Hash> {

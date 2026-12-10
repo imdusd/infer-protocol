@@ -1890,6 +1890,81 @@ try {
     passed("Update price sends the Treasury-paid ask, with no approval, when the asker's rules allow it");
   }
   {
+    // Borrow while price actions are paused: the borrow form says why it is paused and still takes the amount. Its
+    // button orders the update (reviewed and signed like any other), the pane then waits, and once the feeds are fresh
+    // the borrow's review opens by itself for the amount asked. A reload in between keeps the wait.
+    const { page, s } = await setup({
+      atomic: true,
+      deployment: (d) => ({
+        ...d,
+        oracleAsker: {
+          address: "0x0000000000000000000000000000000000000019",
+          requests: { PriceFeed: askerBody, NhiFeed: askerBody, SpotFeed: askerBody },
+        },
+      }),
+    });
+    await connect(page);
+    s.stale = true;
+    await refresh(page);
+    await tab(page, "position");
+    const pos = page.locator(".pane-position");
+    await pos.getByRole("button", { name: "Borrow", exact: true }).click();
+    await expectText(pos, "Borrowing is paused: the IMD price is");
+    await expectText(pos, "This orders the update first");
+    assert.equal(await pos.getByRole("button", { name: "Review borrow", exact: true }).count(), 0, "no dead button");
+    await pos.getByLabel("Borrow COMP", { exact: true }).fill("1");
+    await pos.getByRole("button", { name: "Update price, then borrow", exact: true }).click();
+    await page.locator("dialog[open]").waitFor();
+    await expectText(page.locator("dialog"), "askPaidMany");
+    await page.locator("dialog").getByRole("button", { name: "Confirm in wallet" }).click();
+    await expectText(page.locator("footer"), "Confirmed on chain.");
+    assert.equal(s.sent.at(-1).functionName, "askPaidMany", "the update was ordered");
+    assert.ok(!s.sent.some((t) => t.functionName === "mintCOMP"), "no borrow was sent with it");
+    await expectText(pos, "Waiting for a fresh price to borrow 1");
+    await page.screenshot({ path: resolve(evidence, "borrow-waiting.png") });
+    await page.reload();
+    // Connecting again after the reload cannot use connect(): it waits for a price action to be enabled.
+    await page.locator(".pane-position").waitFor();
+    const reconnect = page.locator('button[aria-label="Disconnected: connect a wallet"]:visible').first();
+    await reconnect.waitFor({ timeout: 4000 }).then(() => reconnect.click(), () => {});
+    await page.locator(".pane-position").getByRole("button", { name: "Borrow", exact: true }).click();
+    await expectText(page.locator(".pane-position"), "Waiting for a fresh price to borrow 1");
+    assert.equal(await page.locator("dialog[open]").count(), 0, "nothing opens while the price is stale");
+    s.stale = false;
+    await refresh(page);
+    // The reloaded wallet is on the wrong network: the borrow is held, and the pane says what it is waiting on.
+    const switchChain = page.getByRole("button", { name: "Switch to Sepolia", exact: true });
+    if (await switchChain.isVisible()) {
+      await expectText(page.locator(".pane-position"), "is ready to review");
+      assert.equal(await page.locator("dialog[open]").count(), 0, "held while the wallet is not ready");
+      await switchChain.click();
+    }
+    await page.locator("dialog[open]").waitFor();
+    await expectText(page.locator("dialog"), "you asked to borrow once the price was fresh");
+    await page.locator("dialog").getByRole("button", { name: "Confirm in wallet" }).click();
+    await expectText(page.locator("footer"), "Confirmed on chain.");
+    // The fixture is the legacy interface, where the vault's draw is named mintCOMP on chain (names.ts).
+    assert.equal(s.sent.at(-1).functionName, "mintCOMP");
+    assert.deepEqual(s.sent.at(-1).args, [10n ** 18n]);
+    assert.equal(await page.locator(".pane-position").getByText("Waiting for a fresh price").count(), 0, "the wait is over");
+    // Stop waiting drops it: a later fresh price opens nothing.
+    s.stale = true;
+    await refresh(page);
+    const again = page.locator(".pane-position");
+    await again.getByLabel("Borrow COMP", { exact: true }).fill("2");
+    await again.getByRole("button", { name: "Update price, then borrow", exact: true }).click();
+    // Cancelling the update's review does not drop the borrow: someone else may still update the price.
+    await page.locator("dialog[open]").waitFor();
+    await cancel(page);
+    await expectText(again, "Waiting for a fresh price to borrow 2");
+    await again.getByRole("button", { name: "Stop waiting", exact: true }).click();
+    s.stale = false;
+    await refresh(page);
+    await again.getByRole("button", { name: "Review borrow", exact: true }).waitFor();
+    assert.equal(await page.locator("dialog[open]").count(), 0, "a stopped wait opens nothing");
+    passed("Borrow while paused says why, orders the update, waits across a reload, and opens the borrow review when the price lands");
+  }
+  {
     // The oracle top-up: hidden while the asker holds 2 IMD or more, offered below it as the Treasury's own refill
     // (Treasury.fundOracle): the visitor pays gas only and is never asked for IMD.
     const asker = {

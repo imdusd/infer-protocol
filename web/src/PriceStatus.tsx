@@ -14,6 +14,40 @@ function remaining(seconds: bigint) {
 }
 
 
+/** What a price update would do for this viewer right now (priceUpdate.ts), from the snapshot and the live market.
+ * A hook, so the price panel and the borrow form's "update, then borrow" act on the same advice. */
+export function useUpdateAdvice(r: Runtime, s: Snapshot | undefined, now: bigint) {
+  const market = useMarket();
+  const projected = useProjection(r.config.oracleAsker?.requests?.PriceFeed);
+  const f = s?.feeds ?? {};
+  const v = s?.v ?? {};
+  const held = v.positions?.[0] as bigint | undefined;
+  const debt = v.debtOf as bigint | undefined;
+  const collateralPrice = f.Collateral?.value;
+  const position =
+    held !== undefined && debt !== undefined && v.collateralRatio !== undefined && v.mat && collateralPrice
+      ? { cr: v.collateralRatio as bigint, debt, maxDebt: maxDebt(held, v.mat, collateralPrice) }
+      : undefined;
+  const asker = s?.asker === "unreadable" ? undefined : s?.asker;
+  const advice = adviseUpdate({
+    now,
+    price: f.PriceFeed,
+    spot: f.SpotFeed,
+    nhi: f.NhiFeed,
+    usd: f.USD,
+    market: market && { imdEth: market.imdEth, imdUsd: market.imdUsd },
+    capBps: v.priceCapBps,
+    staleMultiple: v.staleMultiple,
+    position,
+    mat: v.mat,
+    cost: asker?.price,
+    unit: unit(),
+    skewBps: v.skew,
+    projected,
+  });
+  return { advice, market };
+}
+
 /**
  * The price the vault is using, when it was last updated, what IMD trades at right now, and what buying
  * an update would do for this viewer, in plain words, with the buttons to buy it.
@@ -36,36 +70,11 @@ export function PriceStatus({
    * buttons sit beside it on a desktop). */
   slim?: boolean;
 }) {
-  const market = useMarket();
-  const projected = useProjection(r.config.oracleAsker?.requests?.PriceFeed);
+  const { advice, market } = useUpdateAdvice(r, s, now);
   const f = s?.feeds ?? {};
   const v = s?.v ?? {};
   const price = f.PriceFeed;
   const usd = f.USD;
-  const held = v.positions?.[0] as bigint | undefined;
-  const debt = v.debtOf as bigint | undefined;
-  const collateralPrice = f.Collateral?.value;
-  const position =
-    held !== undefined && debt !== undefined && v.collateralRatio !== undefined && v.mat && collateralPrice
-      ? { cr: v.collateralRatio as bigint, debt, maxDebt: maxDebt(held, v.mat, collateralPrice) }
-      : undefined;
-  const asker = s?.asker === "unreadable" ? undefined : s?.asker;
-  const advice = adviseUpdate({
-    now,
-    price,
-    spot: f.SpotFeed,
-    nhi: f.NhiFeed,
-    usd,
-    market: market && { imdEth: market.imdEth, imdUsd: market.imdUsd },
-    capBps: v.priceCapBps,
-    staleMultiple: v.staleMultiple,
-    position,
-    mat: v.mat,
-    cost: asker?.price,
-    unit: unit(),
-    skewBps: v.skew,
-    projected,
-  });
   const open = feedsReady(s);
   // The spot check: the attested spot against the primary (both wei ETH per IMD), in bps, and its USD price.
   const spot = f.SpotFeed;
