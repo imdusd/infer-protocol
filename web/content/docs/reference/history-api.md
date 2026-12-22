@@ -43,7 +43,7 @@ curl https://imdusd.com/api/v1/meta
 | `updatedAt`, `verifiedAt` | When the index last advanced and when it was last checked against the chain |
 | `addresses` | The indexed contracts by name: the vault, the price, spot and network-health feeds, the imdUSD token, the parameters contract, the Treasury, the work oracle, and Uniswap v4's PoolManager and PositionManager |
 | `pegPool` | The imdUSD peg pool's id, first block and the event topics the index keeps for it |
-| `limits` | `maxSpan` (50,000 blocks), `maxRows` (10,000 logs) and `maxAddresses` (10) |
+| `limits` | `maxSpan` (50,000 blocks), `maxRows` (10,000 logs) and `maxAddresses` (12) |
 
 ## GET /api/v1/logs
 
@@ -55,7 +55,7 @@ curl "https://imdusd.com/api/v1/logs?address=0x070e0603737242b01abc1d223f7c92d63
 
 | Parameter | Required | Value |
 |---|---|---|
-| `address` | Yes | 1 to 10 addresses from `meta.addresses`, comma separated. Any other address is refused |
+| `address` | Yes | 1 to 12 addresses from `meta.addresses`, comma separated. Any other address is refused |
 | `fromBlock`, `toBlock` | Yes | Block numbers, decimal or `0x` hex. At most 50,000 blocks inclusive |
 | `topic0` | No | 1 to 4 event signatures (32-byte hex), comma separated |
 | `topic1` | No | 1 to 4 values of the first indexed argument (32-byte hex), comma separated |

@@ -16,7 +16,7 @@ import SPEC from "../public-logs.json" with { type: "json" };
 
 export const MAX_SPAN = 50_000;
 export const MAX_ROWS = 10_000;
-const MAX_ADDRESSES = 10;
+const MAX_ADDRESSES = 12;
 const MAX_TOPICS = 4;
 const CLOSED_TTL = 86_400;
 const OPEN_TTL = 60;

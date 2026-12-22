@@ -111,7 +111,7 @@ test("validation: allowlist, span cap, required and malformed parameters", async
     [`/api/v1/logs?address=${VAULT}&fromBlock=1&toBlock=2&topic1=${[1, 2, 3, 4, 5].map(h32).join(",")}`, /topic1: 1 to 4/],
     [`/api/v1/logs?address=${VAULT}&fromBlock=1&toBlock=2&after=7`, /after is/],
     [`/api/v1/logs?address=${VAULT}&fromBlock=1&toBlock=2&after=9:0`, /outside/],
-    [`/api/v1/logs?address=${[...ALLOWED, "0x" + "00".repeat(20)].join(",")}&fromBlock=1&toBlock=2`, /1 to 10/],
+    [`/api/v1/logs?address=${[...ALLOWED, "0x" + "00".repeat(20), "0x" + "01".repeat(20)].join(",")}&fromBlock=1&toBlock=2`, /1 to 12/],
     [`/api/v1/meta?x=1`, /no parameters/],
   ];
   for (const [path, re] of bad) {
@@ -240,8 +240,8 @@ test("meta: through, unverified windows, the allowlist and the limits", async ()
   assert.equal(body.unverified, true);
   assert.deepEqual(body.unverifiedWindows, [[1000000, 1004999]]);
   assert.equal(body.floor, SPEC.floor);
-  assert.equal(Object.keys(body.addresses).length, 10);
-  assert.deepEqual(body.limits, { maxSpan: MAX_SPAN, maxRows: MAX_ROWS, maxAddresses: 10 });
+  assert.equal(Object.keys(body.addresses).length, 11);
+  assert.deepEqual(body.limits, { maxSpan: MAX_SPAN, maxRows: MAX_ROWS, maxAddresses: 12 });
   const empty = await (await get(d1(), "/api/v1/meta")).json();
   assert.equal(empty.through, null);
 });

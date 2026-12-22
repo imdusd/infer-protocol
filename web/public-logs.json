@@ -1,5 +1,5 @@
 {
-  "note": "The public history index (imdusd-public D1): which on-chain logs it holds. A byte-identical copy lives in imdusd/infer-protocol web/public-logs.json (the imdusd.com Worker's allowlist); both repos test their copy against their own config, and infer-ops tests the two are identical when both are checked out.",
+  "note": "The public history index (imdusd-public D1): which on-chain logs it holds. A byte-identical copy lives in fa11up/infer-protocol web/public-logs.json (the imdusd.com Worker's allowlist); both repos test their copy against their own config, and infer-ops tests the two are identical when both are checked out.",
   "version": 1,
   "chainId": 1,
   "launchId": "imdusd-mainnet-26166417",
@@ -14,7 +14,8 @@
     "stablecoin": "0x61aaf8a992a3143e2b0c9cb0030b9fe702854a25",
     "parameters": "0x3d96a6ffada9c2e5b8ff8eb3f8afb360116da881",
     "treasury": "0x6ac8ff96fb8dcf5d79a8ef1e59d9ac23f2bd27bc",
-    "workOracle": "0xc7335a836ad85a6ac0830c6cef602d735b9d8a8a"
+    "workOracle": "0xc7335a836ad85a6ac0830c6cef602d735b9d8a8a",
+    "oracleAsker": "0x00856bd495941f3b95da5b7e374c76d822c9059e"
   },
   "pegPool": {
     "poolManager": "0x000000000004444c5dc75cb358380d2e3de08a90",
