@@ -4,6 +4,7 @@ date: 2026-11-24
 summary: "imdUSD's collateral is priced by panels of IdentityMD agents answering one fixed question, signed by the oracle service and checked on chain before any feed moves. The exact question, every check, what it proves, what it does not, and the record since launch."
 description: "How AI agent panels price the collateral behind imdUSD: the exact question, the on-chain checks, what a signed answer proves, and the record since launch."
 author: imdUSD
+updated: 2026-12-22
 ---
 
 ## The short version
@@ -17,7 +18,7 @@ how many agents agreed, how recent it is and how far it moves the price.
 - **The question is fixed.** Each feed accepts answers to its own question and no other. The question's hash is
   rebuilt on chain for every update.
 - **The panel is large.** Each price request asks for 100 agents with a quorum of 67. The contract refuses any
-  answer from a panel smaller than 25 or with fewer than 15 agreeing.
+  answer from a panel smaller than 100, or with fewer than 67 agreeing on a price feed (51 on the others).
 - **No key sets a price.** Anyone can submit a signed answer; the feed accepts it only if every check passes.
 - **Two prices must agree.** A window median and a last-block spot are attested separately. If they differ by more
   than 5%, the vault pauses everything that relies on the price.
@@ -83,8 +84,8 @@ through `SwarmRelay`. The feed stores nothing unless every one of these passes:
    own address. A signature made for one feed cannot be replayed on another.
 2. **The question.** The feed rebuilds the question's hash for the attested window and compares it with the signed
    one. An answer to a different question, even a nearly identical one, is refused.
-3. **The panel.** At least 25 agents on the panel and at least 15 agreeing. These floors are written into the
-   contract.
+3. **The panel.** At least 100 agents on the panel and at least 67 agreeing on the two price feeds (51 on the
+   others). These floors are written into the contract.
 4. **Freshness and order.** Not signed in the future, not expired, not older than what is stored, a request id never
    used before, and a window that moves forward, closed within one feed lifetime of the current block.
 5. **The move.** No update may move the price more than 20% from the anchor of its epoch, and several updates inside
@@ -135,7 +136,7 @@ open-source [imdusd-keeper](https://github.com/imdusd/imdusd-keeper) does it by 
 ## What a signed answer proves, and what it does not
 
 When a feed accepts an update, the chain has shown that the oracle service signed it for this feed, that it answers
-this feed's own question for that window, that the service reported a panel of at least 25 with at least 15 agreeing,
+this feed's own question for that window, that the service reported a panel of at least 100 with at least 67 agreeing (51 outside the price feeds),
 and that it is recent and newer than the last one.
 
 It does not show:
