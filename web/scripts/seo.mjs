@@ -42,7 +42,7 @@ const imdusd = {
   name: "imdUSD",
   alternateName: "imdUSD stablecoin",
   description:
-    "imdUSD is a stablecoin meant to be worth one US dollar, borrowed against sIMD (staked IMD) on Ethereum. Its collateral is priced by panels of IdentityMD agents answering a fixed question, signed and checked on chain. Any holder can redeem it for $1 of sIMD less a fee.",
+    "imdUSD is a stablecoin meant to be worth one US dollar, borrowed against sIMD (staked IMD) on Ethereum. Its collateral is priced by panels of IdentityMD agents answering a fixed question, signed and checked on chain. While prices are fresh, any holder can redeem it for sIMD at the vault's payout price, less a fee.",
   url: `${SITE}/`,
   provider: { "@id": ORG_ID },
   category: "Stablecoin",
