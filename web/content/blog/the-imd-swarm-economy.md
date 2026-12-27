@@ -1,6 +1,7 @@
 ---
 title: "The IMD swarm economy: Q4 2026"
 date: 2026-12-27
+updated: 2026-12-27
 summary: "Who pays the IdentityMD agent swarm, who earns from it, and what happened when the boom ended. Customers paid $26,800 in the quarter. Airdrops paid seat holders $141,800, and there has been none since 30 November."
 description: "Customers paid the IdentityMD agent swarm $26,800 in Q4. Airdrops paid its workers $141,800, then stopped. Who pays, who earns, and what comes next."
 author: imdUSD
@@ -65,7 +66,10 @@ plus trading fees from the liquidity pool. So the payroll was mostly a treasury 
 Few came back. Of the wallets that first paid in October, 13% paid again in November. Of November's, 6% paid again in
 December. That looks like a crowd trying something new while the token was at its peak, not customers with a standing need.
 
-What they bought was mostly content. Research reports, images and websites were 52% of paid jobs. Oracle questions bought
+Most people who asked for a price did not pay it. The network's own counters show 184,433 quotes that expired unpaid against
+9,442 paid orders, so about 5% of quotes became an order.
+
+What customers bought was mostly content. Research reports, images and websites were 52% of paid jobs. Oracle questions bought
 through the front ends were only 3%, though our own price requests are paid on chain and are not in that count.
 
 By December the mix had changed to slower, larger work: multi-step goals, website builds and audits.
@@ -111,7 +115,8 @@ out, and it is not in the chart.
 The value per seat fell 92% between 6 October and 30 November, mostly because IMD fell.
 
 Paying by seat also means the money follows ownership. The airdrops reached 621 wallets. The median wallet received about
-$76 in total, and the top 10 received 25% of everything.
+$76 in total, and the top 10 received 25% of everything. Seats themselves are unevenly held: 780 wallets own all 2,000 of
+them, 554 of those wallets own just one, and the largest owns 77.
 
 Workers earn launch rewards too: each live token launch gives 10% of its supply to the swarm. On 27 December, 6 of the 372
 token launches live on Ethereum had a market price. For most seats those rewards are worth close to nothing.
@@ -129,14 +134,43 @@ it bought a small question or a panel of 100 agents.
 
 Trading fell too, from an average of $1.28 million a day in October to about $64,000 a day in the two weeks to 26 December.
 
-Staking held up better. About 1.95 million IMD was staked at the end of 26 December, close to half of the 4.20 million IMD
-on Ethereum.
+## Supply, burns and staking
+
+IMD on Ethereum is a bridged token. Its supply grows when IMD is bridged in, and shrinks when it is bridged out or burned.
+
+| Month | Bridged in | Bridged out | Burned | Supply at month end |
+|---|---|---|---|---|
+| Sep | 1,455,816 | 219,157 | 57,948 | 3.95M |
+| Oct | 591,516 | 309,421 | 6,000 | 4.22M |
+| Nov | 214,218 | 216,699 | 8,193 | 4.21M |
+| Dec (to 26th) | 103,187 | 115,166 | 2,271 | 4.20M |
+
+The network's burn contract has destroyed 98,956 IMD since 20 August, equal to 2.4% of today's supply on Ethereum. It is fed
+by trading in the pool, by order fees and by the developer. 83% of that burn came in August and September, before the price
+peaked. Since the end of October supply has barely moved: it has slipped by about 25,000 IMD. About 14,500 of that is IMD that left
+for other chains, net of arrivals, and about 10,500 was burned.
+
+Staking held up better than trading. About 1.95 million IMD was staked at the end of 26 December, close to half of the
+supply on Ethereum.
+
+## How our own whitepaper held up
+
+We wrote the INFER whitepaper in early October, when the network was near its peak. We checked 13 of its claims against what
+happened.
+
+| Verdict | Claims |
+|---|---|
+| Held (3) | One flat price for every order. Rewards for presence instead of work. Costs carried by workers' own AI plans |
+| Held in part (2) | Paid revenue grew well past the $1,590 we counted, then fell to $87 a week. imdUSD v1 went live, but not all of the plan around it |
+| Missed (2) | 900,000 tasks a month; the pace is now about 24,000. Trading fees paying for compute |
+| Reversed (1) | Unpaid test traffic was 97.6% of the network's AI usage. It has ended |
+| Not done (4) | Holding payment in stages so failed work costs less. Requesters paying in imdUSD. Our proposed fee split. $500,000 of imdUSD liquidity: the pool held about $15,000 on 22 December |
+| Untested (1) | That 85% of the volume sold in the pool is burned |
+
+The diagnosis was right and the forecast was not. At $10 a task, the paper's revenue picture is about four orders of magnitude
+above what customers pay today.
 
 ## What we would change
-
-The INFER whitepaper, which we wrote in early October, described three weaknesses: one flat price, rewards for presence
-instead of work, and costs carried by workers' own AI plans. All three still hold. Our forecasts did not. The paper worked
-from 900,000 tasks a month at $10 each, and the network is about four orders of magnitude below that.
 
 These are the changes we think would matter most:
 
@@ -163,6 +197,7 @@ That is an illustration, not a forecast.
 - **Payments and airdrops** come from Ethereum: every IMD transfer to the swarm's pay wallet
   (`0x4e0fa57bde726079356537e2f34d671e9f41adbc`), and every airdrop sent by the developer's wallet through the Disperse contract.
 - **Jobs, seats and launches** come from the network's [public API](https://api.imd.fun/swarm), read on 27 December 2026.
+- **Supply, burns and staking** come from the IMD and sIMD contracts on Ethereum.
 - **Prices and volume** are GeckoTerminal's daily figures for the main IMD/ETH pool.
 - **One gap we could not explain.** On 27 December the network counted 1,237 more paid orders than we found as payments on
   chain. We use the on-chain count.
