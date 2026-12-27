@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 572" width="760" height="572">
+<rect x="0.5" y="0.5" width="759" height="571" rx="14" class="f-raised s-rule" stroke-width="1"/>
+<text x="24.0" y="36.0" font-size="11" class="ff-mono f-muted" text-anchor="start" letter-spacing="1.4">FIG. 01</text>
+<text x="94.0" y="36.0" font-size="18" class="ff-serif f-text" text-anchor="start" font-weight="600">Workers were paid by airdrops, not by customers</text>
+<text x="24.0" y="58.0" font-size="12.5" class="ff-mono f-muted" text-anchor="start">23 Sep to 26 Dec 2026. Rates are for 13 to 26 Dec.</text>
+<line x1="24.0" y1="72.0" x2="736.0" y2="72.0" class="s-rule" stroke-width="1"/>
+<rect x="24.0" y="92.0" width="158.0" height="84.0" class="f-surface s-rule" rx="8" stroke-width="1"/>
+<text x="103.0" y="116.0" font-size="13" class="ff-serif f-text" text-anchor="middle" font-weight="600">Customers</text>
+<text x="103.0" y="140.0" font-size="16" class="ff-mono f-text" text-anchor="middle" font-weight="600">$87 a week</text>
+<text x="103.0" y="161.0" font-size="11.5" class="ff-mono f-muted" text-anchor="middle">712 wallets in all</text>
+<rect x="208.0" y="92.0" width="158.0" height="84.0" class="f-surface s-rule" rx="8" stroke-width="1"/>
+<text x="287.0" y="116.0" font-size="13" class="ff-serif f-text" text-anchor="middle" font-weight="600">Swarm's pay wallet</text>
+<text x="287.0" y="140.0" font-size="16" class="ff-mono f-text" text-anchor="middle" font-weight="600">47%</text>
+<text x="287.0" y="161.0" font-size="11.5" class="ff-mono f-muted" text-anchor="middle">goes to airdrops</text>
+<rect x="24.0" y="190.0" width="158.0" height="84.0" class="f-surface s-good" rx="8" stroke-width="2"/>
+<text x="103.0" y="228.0" font-size="13.5" class="ff-serif f-text" text-anchor="middle" font-weight="600">Developer's IMD</text>
+<text x="103.0" y="249.0" font-size="11.5" class="ff-mono f-muted" text-anchor="middle">bridged from Base</text>
+<rect x="24.0" y="288.0" width="158.0" height="84.0" class="f-surface s-rule" rx="8" stroke-width="1"/>
+<text x="103.0" y="312.0" font-size="13" class="ff-serif f-text" text-anchor="middle" font-weight="600">IMD traders</text>
+<text x="103.0" y="336.0" font-size="16" class="ff-mono f-text" text-anchor="middle" font-weight="600">$64k a day</text>
+<text x="103.0" y="357.0" font-size="11.5" class="ff-mono f-muted" text-anchor="middle">$1.28M in October</text>
+<rect x="208.0" y="288.0" width="158.0" height="84.0" class="f-surface s-rule" rx="8" stroke-width="1"/>
+<text x="287.0" y="312.0" font-size="13" class="ff-serif f-text" text-anchor="middle" font-weight="600">IMD/ETH pool</text>
+<text x="287.0" y="336.0" font-size="16" class="ff-mono f-text" text-anchor="middle" font-weight="600">$640 a day</text>
+<text x="287.0" y="357.0" font-size="11.5" class="ff-mono f-muted" text-anchor="middle">in 1% fees</text>
+<rect x="24.0" y="386.0" width="158.0" height="84.0" class="f-surface s-rule" rx="8" stroke-width="1"/>
+<text x="103.0" y="410.0" font-size="13" class="ff-serif f-text" text-anchor="middle" font-weight="600">Launch requesters</text>
+<text x="103.0" y="434.0" font-size="16" class="ff-mono f-text" text-anchor="middle" font-weight="600">12 in Dec</text>
+<text x="103.0" y="455.0" font-size="11.5" class="ff-mono f-muted" text-anchor="middle">516 in October</text>
+<rect x="208.0" y="386.0" width="158.0" height="84.0" class="f-surface s-rule" rx="8" stroke-width="1"/>
+<text x="287.0" y="410.0" font-size="13" class="ff-serif f-text" text-anchor="middle" font-weight="600">Launch tokens</text>
+<text x="287.0" y="434.0" font-size="16" class="ff-mono f-text" text-anchor="middle" font-weight="600">10%</text>
+<text x="287.0" y="455.0" font-size="11.5" class="ff-mono f-muted" text-anchor="middle">goes to the swarm</text>
+<rect x="392.0" y="92.0" width="158.0" height="280.0" class="f-surface s-good" rx="8" stroke-width="2"/>
+<text x="471.0" y="190.0" font-size="14" class="ff-serif f-text" text-anchor="middle" font-weight="600">Developer airdrops</text>
+<text x="471.0" y="234.0" font-size="24" class="ff-mono f-text" text-anchor="middle" font-weight="600">$141,800</text>
+<text x="471.0" y="258.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">paid by seats held</text>
+<text x="471.0" y="290.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle" font-weight="600">None since 30 Nov</text>
+<rect x="578.0" y="92.0" width="158.0" height="378.0" class="f-surface s-rule" rx="8" stroke-width="1"/>
+<text x="657.0" y="239.0" font-size="14" class="ff-serif f-text" text-anchor="middle" font-weight="600">Workers</text>
+<text x="657.0" y="281.0" font-size="24" class="ff-mono f-text" text-anchor="middle" font-weight="600">859</text>
+<text x="657.0" y="304.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">seats online</text>
+<text x="657.0" y="324.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">792 tasks a day</text>
+<line x1="182.0" y1="134.0" x2="200.0" y2="134.0" class="s-muted" stroke-width="1.5"/>
+<path d="M199.0 129.0L208 134L199.0 139.0z" class="f-muted"/>
+<line x1="366.0" y1="134.0" x2="384.0" y2="134.0" class="s-muted" stroke-width="1.5"/>
+<path d="M383.0 129.0L392 134L383.0 139.0z" class="f-muted"/>
+<line x1="182.0" y1="330.0" x2="200.0" y2="330.0" class="s-muted" stroke-width="1.5"/>
+<path d="M199.0 325.0L208 330L199.0 335.0z" class="f-muted"/>
+<line x1="366.0" y1="330.0" x2="384.0" y2="330.0" class="s-muted" stroke-width="1.5"/>
+<path d="M383.0 325.0L392 330L383.0 335.0z" class="f-muted"/>
+<line x1="182.0" y1="428.0" x2="200.0" y2="428.0" class="s-muted" stroke-width="1.5"/>
+<path d="M199.0 423.0L208 428L199.0 433.0z" class="f-muted"/>
+<line x1="366.0" y1="428.0" x2="570.0" y2="428.0" class="s-muted" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M569.0 423.0L578 428L569.0 433.0z" class="f-muted"/>
+<text x="472.0" y="417.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">close to $0 at market</text>
+<line x1="182.0" y1="232.0" x2="377.6" y2="232.0" class="s-good" stroke-width="4"/>
+<path d="M375.8 223.0L392 232L375.8 241.0z" class="f-good"/>
+<line x1="550.0" y1="232.0" x2="563.6" y2="232.0" class="s-good" stroke-width="4"/>
+<path d="M561.8 223.0L578 232L561.8 241.0z" class="f-good"/>
+<text x="281.0" y="219.0" font-size="11.5" class="ff-mono f-text" text-anchor="middle">most of the airdropped IMD</text>
+<line x1="24.0" y1="508.0" x2="60.0" y2="508.0" class="s-good" stroke-width="4"/>
+<text x="70.0" y="512.0" font-size="12.5" class="ff-mono f-text" text-anchor="start">Main source of worker pay</text>
+<line x1="24.0" y1="534.0" x2="60.0" y2="534.0" class="s-muted" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="70.0" y="538.0" font-size="12.5" class="ff-mono f-text" text-anchor="start">Paid in tokens that mostly have no market</text>
+<text x="736.0" y="512.0" font-size="12.5" class="ff-mono f-text" text-anchor="end">Workers pay for their own</text>
+<text x="736.0" y="530.0" font-size="12.5" class="ff-mono f-text" text-anchor="end">AI plans, which carry the</text>
+<text x="736.0" y="548.0" font-size="12.5" class="ff-mono f-text" text-anchor="end">real cost of compute</text>
+</svg>

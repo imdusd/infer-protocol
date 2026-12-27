@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 516" width="760" height="516">
+<rect x="0.5" y="0.5" width="759" height="515" rx="14" class="f-raised s-rule" stroke-width="1"/>
+<text x="24.0" y="36.0" font-size="11" class="ff-mono f-muted" text-anchor="start" letter-spacing="1.4">FIG. 05</text>
+<text x="94.0" y="36.0" font-size="18" class="ff-serif f-text" text-anchor="start" font-weight="600">IMD fell 92% from its peak, and trading went with it</text>
+<text x="24.0" y="58.0" font-size="12.5" class="ff-mono f-muted" text-anchor="start">Daily close and daily volume in the main IMD/ETH pool, 25 Aug to 26 Dec 2026.</text>
+<line x1="24.0" y1="72.0" x2="736.0" y2="72.0" class="s-rule" stroke-width="1"/>
+<text x="24.0" y="100.0" font-size="13" class="ff-mono f-text" text-anchor="start" font-weight="600">Price</text>
+<text x="24.0" y="354.0" font-size="13" class="ff-mono f-text" text-anchor="start" font-weight="600">Volume a day</text>
+<line x1="66.0" y1="308.0" x2="676.0" y2="308.0" class="s-muted" stroke-width="1"/>
+<text x="56.0" y="312.0" font-size="12" class="ff-mono f-muted" text-anchor="end">$0</text>
+<line x1="66.0" y1="262.4" x2="676.0" y2="262.4" class="s-rule" stroke-width="1"/>
+<text x="56.0" y="266.4" font-size="12" class="ff-mono f-muted" text-anchor="end">$3</text>
+<line x1="66.0" y1="216.8" x2="676.0" y2="216.8" class="s-rule" stroke-width="1"/>
+<text x="56.0" y="220.8" font-size="12" class="ff-mono f-muted" text-anchor="end">$6</text>
+<line x1="66.0" y1="171.2" x2="676.0" y2="171.2" class="s-rule" stroke-width="1"/>
+<text x="56.0" y="175.2" font-size="12" class="ff-mono f-muted" text-anchor="end">$9</text>
+<line x1="66.0" y1="125.6" x2="676.0" y2="125.6" class="s-rule" stroke-width="1"/>
+<text x="56.0" y="129.6" font-size="12" class="ff-mono f-muted" text-anchor="end">$12</text>
+<line x1="66.0" y1="474.0" x2="676.0" y2="474.0" class="s-muted" stroke-width="1"/>
+<text x="56.0" y="478.0" font-size="12" class="ff-mono f-muted" text-anchor="end">$0</text>
+<line x1="66.0" y1="426.0" x2="676.0" y2="426.0" class="s-rule" stroke-width="1"/>
+<text x="56.0" y="430.0" font-size="12" class="ff-mono f-muted" text-anchor="end">$4M</text>
+<line x1="66.0" y1="378.0" x2="676.0" y2="378.0" class="s-rule" stroke-width="1"/>
+<text x="56.0" y="382.0" font-size="12" class="ff-mono f-muted" text-anchor="end">$8M</text>
+<rect x="64.2" y="472.4" width="3.6" height="1.6" class="f-muted" fill-opacity="0.8"/>
+<rect x="69.2" y="470.9" width="3.6" height="3.1" class="f-muted" fill-opacity="0.8"/>
+<rect x="74.1" y="471.0" width="3.6" height="3.0" class="f-muted" fill-opacity="0.8"/>
+<rect x="79.1" y="472.7" width="3.6" height="1.3" class="f-muted" fill-opacity="0.8"/>
+<rect x="84.0" y="472.3" width="3.6" height="1.7" class="f-muted" fill-opacity="0.8"/>
+<rect x="89.0" y="470.5" width="3.6" height="3.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="94.0" y="471.3" width="3.6" height="2.7" class="f-muted" fill-opacity="0.8"/>
+<rect x="98.9" y="468.2" width="3.6" height="5.8" class="f-muted" fill-opacity="0.8"/>
+<rect x="103.9" y="443.6" width="3.6" height="30.4" class="f-muted" fill-opacity="0.8"/>
+<rect x="108.8" y="453.4" width="3.6" height="20.6" class="f-muted" fill-opacity="0.8"/>
+<rect x="113.8" y="463.4" width="3.6" height="10.6" class="f-muted" fill-opacity="0.8"/>
+<rect x="118.8" y="468.5" width="3.6" height="5.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="123.7" y="467.7" width="3.6" height="6.3" class="f-muted" fill-opacity="0.8"/>
+<rect x="128.7" y="469.1" width="3.6" height="4.9" class="f-muted" fill-opacity="0.8"/>
+<rect x="133.6" y="469.4" width="3.6" height="4.6" class="f-muted" fill-opacity="0.8"/>
+<rect x="138.6" y="470.7" width="3.6" height="3.3" class="f-muted" fill-opacity="0.8"/>
+<rect x="143.5" y="470.3" width="3.6" height="3.7" class="f-muted" fill-opacity="0.8"/>
+<rect x="148.5" y="471.1" width="3.6" height="2.9" class="f-muted" fill-opacity="0.8"/>
+<rect x="153.5" y="471.8" width="3.6" height="2.2" class="f-muted" fill-opacity="0.8"/>
+<rect x="158.4" y="467.2" width="3.6" height="6.8" class="f-muted" fill-opacity="0.8"/>
+<rect x="163.4" y="471.5" width="3.6" height="2.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="168.3" y="470.8" width="3.6" height="3.2" class="f-muted" fill-opacity="0.8"/>
+<rect x="173.3" y="471.1" width="3.6" height="2.9" class="f-muted" fill-opacity="0.8"/>
+<rect x="178.3" y="470.9" width="3.6" height="3.1" class="f-muted" fill-opacity="0.8"/>
+<rect x="183.2" y="470.6" width="3.6" height="3.4" class="f-muted" fill-opacity="0.8"/>
+<rect x="188.2" y="467.7" width="3.6" height="6.3" class="f-muted" fill-opacity="0.8"/>
+<rect x="193.1" y="463.4" width="3.6" height="10.6" class="f-muted" fill-opacity="0.8"/>
+<rect x="198.1" y="466.3" width="3.6" height="7.7" class="f-muted" fill-opacity="0.8"/>
+<rect x="203.1" y="455.8" width="3.6" height="18.2" class="f-muted" fill-opacity="0.8"/>
+<rect x="208.0" y="465.6" width="3.6" height="8.4" class="f-muted" fill-opacity="0.8"/>
+<rect x="213.0" y="450.1" width="3.6" height="23.9" class="f-muted" fill-opacity="0.8"/>
+<rect x="217.9" y="428.1" width="3.6" height="45.9" class="f-muted" fill-opacity="0.8"/>
+<rect x="222.9" y="462.2" width="3.6" height="11.8" class="f-muted" fill-opacity="0.8"/>
+<rect x="227.9" y="463.1" width="3.6" height="10.9" class="f-muted" fill-opacity="0.8"/>
+<rect x="232.8" y="461.3" width="3.6" height="12.7" class="f-muted" fill-opacity="0.8"/>
+<rect x="237.8" y="464.9" width="3.6" height="9.1" class="f-muted" fill-opacity="0.8"/>
+<rect x="242.7" y="464.3" width="3.6" height="9.7" class="f-muted" fill-opacity="0.8"/>
+<rect x="247.7" y="467.3" width="3.6" height="6.7" class="f-muted" fill-opacity="0.8"/>
+<rect x="252.7" y="453.5" width="3.6" height="20.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="257.6" y="465.7" width="3.6" height="8.3" class="f-muted" fill-opacity="0.8"/>
+<rect x="262.6" y="425.4" width="3.6" height="48.6" class="f-muted" fill-opacity="0.8"/>
+<rect x="267.5" y="379.0" width="3.6" height="95.0" class="f-muted" fill-opacity="0.8"/>
+<rect x="272.5" y="420.5" width="3.6" height="53.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="277.5" y="442.4" width="3.6" height="31.6" class="f-muted" fill-opacity="0.8"/>
+<rect x="282.4" y="445.3" width="3.6" height="28.7" class="f-muted" fill-opacity="0.8"/>
+<rect x="287.4" y="460.6" width="3.6" height="13.4" class="f-muted" fill-opacity="0.8"/>
+<rect x="292.3" y="463.5" width="3.6" height="10.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="297.3" y="453.5" width="3.6" height="20.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="302.2" y="457.8" width="3.6" height="16.2" class="f-muted" fill-opacity="0.8"/>
+<rect x="307.2" y="459.0" width="3.6" height="15.0" class="f-muted" fill-opacity="0.8"/>
+<rect x="312.2" y="463.7" width="3.6" height="10.3" class="f-muted" fill-opacity="0.8"/>
+<rect x="317.1" y="456.5" width="3.6" height="17.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="322.1" y="466.3" width="3.6" height="7.7" class="f-muted" fill-opacity="0.8"/>
+<rect x="327.0" y="467.3" width="3.6" height="6.7" class="f-muted" fill-opacity="0.8"/>
+<rect x="332.0" y="467.0" width="3.6" height="7.0" class="f-muted" fill-opacity="0.8"/>
+<rect x="337.0" y="467.8" width="3.6" height="6.2" class="f-muted" fill-opacity="0.8"/>
+<rect x="341.9" y="463.8" width="3.6" height="10.2" class="f-muted" fill-opacity="0.8"/>
+<rect x="346.9" y="468.4" width="3.6" height="5.6" class="f-muted" fill-opacity="0.8"/>
+<rect x="351.8" y="468.7" width="3.6" height="5.3" class="f-muted" fill-opacity="0.8"/>
+<rect x="356.8" y="468.8" width="3.6" height="5.2" class="f-muted" fill-opacity="0.8"/>
+<rect x="361.8" y="470.5" width="3.6" height="3.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="366.7" y="472.0" width="3.6" height="2.0" class="f-muted" fill-opacity="0.8"/>
+<rect x="371.7" y="469.1" width="3.6" height="4.9" class="f-muted" fill-opacity="0.8"/>
+<rect x="376.6" y="472.4" width="3.6" height="1.6" class="f-muted" fill-opacity="0.8"/>
+<rect x="381.6" y="470.4" width="3.6" height="3.6" class="f-muted" fill-opacity="0.8"/>
+<rect x="386.6" y="469.4" width="3.6" height="4.6" class="f-muted" fill-opacity="0.8"/>
+<rect x="391.5" y="469.6" width="3.6" height="4.4" class="f-muted" fill-opacity="0.8"/>
+<rect x="396.5" y="471.5" width="3.6" height="2.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="401.4" y="472.2" width="3.6" height="1.8" class="f-muted" fill-opacity="0.8"/>
+<rect x="406.4" y="470.2" width="3.6" height="3.8" class="f-muted" fill-opacity="0.8"/>
+<rect x="411.4" y="470.9" width="3.6" height="3.1" class="f-muted" fill-opacity="0.8"/>
+<rect x="416.3" y="468.6" width="3.6" height="5.4" class="f-muted" fill-opacity="0.8"/>
+<rect x="421.3" y="469.4" width="3.6" height="4.6" class="f-muted" fill-opacity="0.8"/>
+<rect x="426.2" y="468.1" width="3.6" height="5.9" class="f-muted" fill-opacity="0.8"/>
+<rect x="431.2" y="472.9" width="3.6" height="1.1" class="f-muted" fill-opacity="0.8"/>
+<rect x="436.2" y="471.6" width="3.6" height="2.4" class="f-muted" fill-opacity="0.8"/>
+<rect x="441.1" y="468.7" width="3.6" height="5.3" class="f-muted" fill-opacity="0.8"/>
+<rect x="446.1" y="470.3" width="3.6" height="3.7" class="f-muted" fill-opacity="0.8"/>
+<rect x="451.0" y="470.5" width="3.6" height="3.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="456.0" y="467.2" width="3.6" height="6.8" class="f-muted" fill-opacity="0.8"/>
+<rect x="460.9" y="469.7" width="3.6" height="4.3" class="f-muted" fill-opacity="0.8"/>
+<rect x="465.9" y="470.9" width="3.6" height="3.1" class="f-muted" fill-opacity="0.8"/>
+<rect x="470.9" y="468.8" width="3.6" height="5.2" class="f-muted" fill-opacity="0.8"/>
+<rect x="475.8" y="472.0" width="3.6" height="2.0" class="f-muted" fill-opacity="0.8"/>
+<rect x="480.8" y="471.6" width="3.6" height="2.4" class="f-muted" fill-opacity="0.8"/>
+<rect x="485.7" y="472.3" width="3.6" height="1.7" class="f-muted" fill-opacity="0.8"/>
+<rect x="490.7" y="470.9" width="3.6" height="3.1" class="f-muted" fill-opacity="0.8"/>
+<rect x="495.7" y="466.6" width="3.6" height="7.4" class="f-muted" fill-opacity="0.8"/>
+<rect x="500.6" y="470.8" width="3.6" height="3.2" class="f-muted" fill-opacity="0.8"/>
+<rect x="505.6" y="472.5" width="3.6" height="1.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="510.5" y="472.2" width="3.6" height="1.8" class="f-muted" fill-opacity="0.8"/>
+<rect x="515.5" y="469.2" width="3.6" height="4.8" class="f-muted" fill-opacity="0.8"/>
+<rect x="520.5" y="471.8" width="3.6" height="2.2" class="f-muted" fill-opacity="0.8"/>
+<rect x="525.4" y="471.8" width="3.6" height="2.2" class="f-muted" fill-opacity="0.8"/>
+<rect x="530.4" y="471.5" width="3.6" height="2.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="535.3" y="473.2" width="3.6" height="0.8" class="f-muted" fill-opacity="0.8"/>
+<rect x="540.3" y="473.1" width="3.6" height="0.9" class="f-muted" fill-opacity="0.8"/>
+<rect x="545.3" y="472.4" width="3.6" height="1.6" class="f-muted" fill-opacity="0.8"/>
+<rect x="550.2" y="472.0" width="3.6" height="2.0" class="f-muted" fill-opacity="0.8"/>
+<rect x="555.2" y="471.6" width="3.6" height="2.4" class="f-muted" fill-opacity="0.8"/>
+<rect x="560.1" y="469.1" width="3.6" height="4.9" class="f-muted" fill-opacity="0.8"/>
+<rect x="565.1" y="472.1" width="3.6" height="1.9" class="f-muted" fill-opacity="0.8"/>
+<rect x="570.1" y="472.0" width="3.6" height="2.0" class="f-muted" fill-opacity="0.8"/>
+<rect x="575.0" y="473.1" width="3.6" height="0.9" class="f-muted" fill-opacity="0.8"/>
+<rect x="580.0" y="473.5" width="3.6" height="0.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="584.9" y="473.5" width="3.6" height="0.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="589.9" y="473.8" width="3.6" height="0.2" class="f-muted" fill-opacity="0.8"/>
+<rect x="594.9" y="473.7" width="3.6" height="0.3" class="f-muted" fill-opacity="0.8"/>
+<rect x="599.8" y="473.8" width="3.6" height="0.2" class="f-muted" fill-opacity="0.8"/>
+<rect x="604.8" y="473.8" width="3.6" height="0.2" class="f-muted" fill-opacity="0.8"/>
+<rect x="609.7" y="473.5" width="3.6" height="0.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="614.7" y="472.5" width="3.6" height="1.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="619.6" y="472.7" width="3.6" height="1.3" class="f-muted" fill-opacity="0.8"/>
+<rect x="624.6" y="473.5" width="3.6" height="0.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="629.6" y="471.9" width="3.6" height="2.1" class="f-muted" fill-opacity="0.8"/>
+<rect x="634.5" y="473.0" width="3.6" height="1.0" class="f-muted" fill-opacity="0.8"/>
+<rect x="639.5" y="473.3" width="3.6" height="0.7" class="f-muted" fill-opacity="0.8"/>
+<rect x="644.4" y="473.4" width="3.6" height="0.6" class="f-muted" fill-opacity="0.8"/>
+<rect x="649.4" y="473.5" width="3.6" height="0.5" class="f-muted" fill-opacity="0.8"/>
+<rect x="654.4" y="473.8" width="3.6" height="0.2" class="f-muted" fill-opacity="0.8"/>
+<rect x="659.3" y="473.4" width="3.6" height="0.6" class="f-muted" fill-opacity="0.8"/>
+<rect x="664.3" y="473.4" width="3.6" height="0.6" class="f-muted" fill-opacity="0.8"/>
+<rect x="669.2" y="473.7" width="3.6" height="0.3" class="f-muted" fill-opacity="0.8"/>
+<rect x="674.2" y="473.8" width="3.6" height="0.2" class="f-muted" fill-opacity="0.8"/>
+<polyline fill="none" stroke-width="2.5" stroke-linejoin="round" class="s-good" points="66.0,292.3 71.0,292.6 75.9,292.0 80.9,293.0 85.8,290.1 90.8,288.6 95.8,290.3 100.7,285.1 105.7,271.0 110.6,255.0 115.6,255.2 120.6,256.5 125.5,266.1 130.5,267.1 135.4,266.9 140.4,270.6 145.3,264.7 150.3,265.3 155.3,269.4 160.2,256.8 165.2,255.4 170.1,264.1 175.1,266.7 180.1,258.1 185.0,257.6 190.0,243.9 194.9,235.8 199.9,237.6 204.9,218.9 209.8,221.1 214.8,168.4 219.7,174.2 224.7,187.0 229.7,202.4 234.6,200.5 239.6,208.7 244.5,204.4 249.5,216.3 254.5,184.3 259.4,206.6 264.4,169.2 269.3,124.8 274.3,172.7 279.3,157.1 284.2,186.5 289.2,174.2 294.1,188.9 299.1,160.3 304.0,186.7 309.0,189.6 314.0,200.4 318.9,204.9 323.9,224.2 328.8,227.9 333.8,229.3 338.8,237.5 343.7,219.4 348.7,221.0 353.6,236.1 358.6,240.6 363.6,245.3 368.5,240.2 373.5,236.6 378.4,230.7 383.4,239.7 388.4,252.6 393.3,251.4 398.3,250.4 403.2,248.1 408.2,255.8 413.2,263.0 418.1,259.4 423.1,269.8 428.0,266.0 433.0,264.5 438.0,273.8 442.9,268.3 447.9,268.8 452.8,262.1 457.8,258.4 462.7,266.8 467.7,269.3 472.7,258.8 477.6,259.9 482.6,261.7 487.5,262.5 492.5,271.2 497.5,277.5 502.4,275.2 507.4,275.2 512.3,277.2 517.3,282.8 522.3,281.8 527.2,279.9 532.2,282.9 537.1,282.7 542.1,283.8 547.1,284.0 552.0,283.9 557.0,285.0 561.9,289.3 566.9,294.0 571.9,292.9 576.8,291.5 581.8,291.7 586.7,293.6 591.7,292.4 596.7,293.2 601.6,294.1 606.6,293.2 611.5,293.2 616.5,296.5 621.4,296.0 626.4,296.0 631.4,292.3 636.3,290.5 641.3,290.0 646.2,292.1 651.2,293.2 656.2,292.0 661.1,294.3 666.1,293.7 671.0,293.1 676.0,293.6"/>
+<circle cx="269.3" cy="124.8" r="4.5" class="f-good"/>
+<circle cx="676.0" cy="293.6" r="4.5" class="f-good"/>
+<text x="279.3" y="118.8" font-size="13" class="ff-mono f-text" text-anchor="start" font-weight="600">$12.05 on 5 Oct</text>
+<text x="685.0" y="297.6" font-size="13" class="ff-mono f-text" text-anchor="start" font-weight="600">$0.95</text>
+<text x="278.3" y="395.0" font-size="13" class="ff-mono f-text" text-anchor="start" font-weight="600">$7.9M on 5 Oct</text>
+<text x="676.0" y="456.0" font-size="13" class="ff-mono f-text" text-anchor="end" font-weight="600">about $64k a day, 13 to 26 Dec</text>
+<text x="100.7" y="496.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">1 Sep</text>
+<text x="249.5" y="496.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">1 Oct</text>
+<text x="403.2" y="496.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">1 Nov</text>
+<text x="552.0" y="496.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">1 Dec</text>
+</svg>

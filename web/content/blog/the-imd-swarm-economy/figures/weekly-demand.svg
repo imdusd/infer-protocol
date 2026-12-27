@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 602" width="760" height="602">
+<rect x="0.5" y="0.5" width="759" height="601" rx="14" class="f-raised s-rule" stroke-width="1"/>
+<text x="24.0" y="36.0" font-size="11" class="ff-mono f-muted" text-anchor="start" letter-spacing="1.4">FIG. 02</text>
+<text x="94.0" y="36.0" font-size="18" class="ff-serif f-text" text-anchor="start" font-weight="600">Demand peaked in October and is now under $100 a week</text>
+<text x="24.0" y="58.0" font-size="12.5" class="ff-mono f-muted" text-anchor="start">US dollars paid to the swarm, by week starting. The last week covers six days.</text>
+<line x1="24.0" y1="72.0" x2="736.0" y2="72.0" class="s-rule" stroke-width="1"/>
+<rect x="24.0" y="83.0" width="13.0" height="13.0" class="f-good" rx="2"/>
+<text x="44.0" y="94.0" font-size="12.5" class="ff-mono f-text" text-anchor="start">Other wallets</text>
+<rect x="168.8" y="83.0" width="13.0" height="13.0" class="f-good" fill-opacity="0.4" rx="2"/>
+<text x="188.8" y="94.0" font-size="12.5" class="ff-mono f-text" text-anchor="start">One wallet's 7-day burst</text>
+<rect x="397.2" y="83.0" width="13.0" height="13.0" class="f-warn" rx="2"/>
+<text x="417.2" y="94.0" font-size="12.5" class="ff-mono f-text" text-anchor="start">Our own asks</text>
+<rect x="380.0" y="244.0" width="356.0" height="92.0" class="f-surface s-rule" rx="8" stroke-width="1"/>
+<rect x="30.6" y="293.5" width="37.6" height="16.5" class="f-good"/>
+<text x="49.4" y="286.5" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">$1.3k</text>
+<text x="49.4" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">21</text>
+<text x="49.4" y="352.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle" font-weight="600">Sep</text>
+<rect x="81.5" y="294.0" width="37.6" height="16.0" class="f-good"/>
+<rect x="81.5" y="284.8" width="37.6" height="9.2" class="f-good" fill-opacity="0.4"/>
+<rect x="81.5" y="283.7" width="37.6" height="1.1" class="f-warn"/>
+<text x="100.3" y="276.7" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">$2.0k</text>
+<text x="100.3" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">28</text>
+<rect x="132.3" y="209.3" width="37.6" height="100.7" class="f-good"/>
+<rect x="132.3" y="134.4" width="37.6" height="74.9" class="f-good" fill-opacity="0.4"/>
+<rect x="132.3" y="130.0" width="37.6" height="4.4" class="f-warn"/>
+<text x="151.1" y="123.0" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">$14.0k</text>
+<text x="151.1" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">5</text>
+<text x="151.1" y="352.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle" font-weight="600">Oct</text>
+<rect x="183.2" y="254.7" width="37.6" height="55.3" class="f-good"/>
+<rect x="183.2" y="247.7" width="37.6" height="7.1" class="f-warn"/>
+<text x="202.0" y="240.7" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">$4.8k</text>
+<text x="202.0" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">12</text>
+<rect x="234.0" y="291.5" width="37.6" height="18.5" class="f-good"/>
+<rect x="234.0" y="288.2" width="37.6" height="3.3" class="f-warn"/>
+<text x="252.9" y="281.2" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">$1.7k</text>
+<text x="252.9" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">19</text>
+<rect x="284.9" y="298.8" width="37.6" height="11.2" class="f-good"/>
+<rect x="284.9" y="297.4" width="37.6" height="1.4" class="f-warn"/>
+<text x="303.7" y="290.4" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">$980</text>
+<text x="303.7" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">26</text>
+<rect x="335.8" y="300.5" width="37.6" height="9.5" class="f-good"/>
+<rect x="335.8" y="298.7" width="37.6" height="1.8" class="f-warn"/>
+<text x="354.6" y="291.7" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">$877</text>
+<text x="354.6" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">2</text>
+<text x="354.6" y="352.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle" font-weight="600">Nov</text>
+<rect x="386.6" y="306.9" width="37.6" height="3.1" class="f-good"/>
+<rect x="386.6" y="305.4" width="37.6" height="1.5" class="f-warn"/>
+<text x="405.4" y="298.4" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">$354</text>
+<text x="405.4" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">9</text>
+<rect x="437.5" y="308.7" width="37.6" height="1.3" class="f-good"/>
+<rect x="437.5" y="307.8" width="37.6" height="0.9" class="f-warn"/>
+<text x="456.3" y="300.8" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">$174</text>
+<text x="456.3" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">16</text>
+<rect x="488.3" y="307.7" width="37.6" height="2.3" class="f-good"/>
+<rect x="488.3" y="307.1" width="37.6" height="0.6" class="f-warn"/>
+<text x="507.1" y="300.1" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">$224</text>
+<text x="507.1" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">23</text>
+<rect x="539.2" y="308.6" width="37.6" height="1.4" class="f-good"/>
+<rect x="539.2" y="308.0" width="37.6" height="0.6" class="f-warn"/>
+<text x="558.0" y="301.0" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">$157</text>
+<text x="558.0" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">30</text>
+<rect x="590.0" y="309.5" width="37.6" height="0.5" class="f-good"/>
+<rect x="590.0" y="309.2" width="37.6" height="0.3" class="f-warn"/>
+<text x="608.9" y="302.2" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">$59</text>
+<text x="608.9" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">7</text>
+<text x="608.9" y="352.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle" font-weight="600">Dec</text>
+<rect x="640.9" y="309.3" width="37.6" height="0.7" class="f-good"/>
+<rect x="640.9" y="308.7" width="37.6" height="0.6" class="f-warn"/>
+<text x="659.7" y="301.7" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">$98</text>
+<text x="659.7" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">14</text>
+<rect x="691.8" y="309.3" width="37.6" height="0.7" class="f-good"/>
+<rect x="691.8" y="309.1" width="37.6" height="0.2" class="f-warn"/>
+<text x="710.6" y="302.1" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">$72</text>
+<text x="710.6" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">21</text>
+<line x1="24.0" y1="310.0" x2="736.0" y2="310.0" class="s-muted" stroke-width="1"/>
+<rect x="24.0" y="372.0" width="712.0" height="214.0" class="f-surface s-rule" rx="8" stroke-width="1"/>
+<text x="40.0" y="396.0" font-size="13" class="ff-mono f-text" text-anchor="start" font-weight="600">The boxed weeks, enlarged</text>
+<rect x="61.4" y="466.4" width="54.4" height="69.6" class="f-good"/>
+<rect x="61.4" y="432.0" width="54.4" height="34.4" class="f-warn"/>
+<text x="88.6" y="424.0" font-size="13" class="ff-mono f-text" text-anchor="middle" font-weight="600">$354</text>
+<text x="88.6" y="554.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">9 Nov</text>
+<text x="88.6" y="573.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">$117 ours</text>
+<rect x="158.5" y="506.0" width="54.4" height="30.0" class="f-good"/>
+<rect x="158.5" y="484.9" width="54.4" height="21.2" class="f-warn"/>
+<text x="185.7" y="476.9" font-size="13" class="ff-mono f-text" text-anchor="middle" font-weight="600">$174</text>
+<text x="185.7" y="554.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">16 Nov</text>
+<text x="185.7" y="573.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">$72 ours</text>
+<rect x="255.7" y="483.7" width="54.4" height="52.3" class="f-good"/>
+<rect x="255.7" y="470.2" width="54.4" height="13.5" class="f-warn"/>
+<text x="282.9" y="462.2" font-size="13" class="ff-mono f-text" text-anchor="middle" font-weight="600">$224</text>
+<text x="282.9" y="554.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">23 Nov</text>
+<text x="282.9" y="573.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">$46 ours</text>
+<rect x="352.8" y="503.7" width="54.4" height="32.3" class="f-good"/>
+<rect x="352.8" y="489.9" width="54.4" height="13.8" class="f-warn"/>
+<text x="380.0" y="481.9" font-size="13" class="ff-mono f-text" text-anchor="middle" font-weight="600">$157</text>
+<text x="380.0" y="554.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">30 Nov</text>
+<text x="380.0" y="573.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">$47 ours</text>
+<rect x="449.9" y="525.4" width="54.4" height="10.6" class="f-good"/>
+<rect x="449.9" y="518.7" width="54.4" height="6.8" class="f-warn"/>
+<text x="477.1" y="510.7" font-size="13" class="ff-mono f-text" text-anchor="middle" font-weight="600">$59</text>
+<text x="477.1" y="554.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">7 Dec</text>
+<text x="477.1" y="573.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">$23 ours</text>
+<rect x="547.1" y="520.4" width="54.4" height="15.6" class="f-good"/>
+<rect x="547.1" y="507.2" width="54.4" height="13.2" class="f-warn"/>
+<text x="574.3" y="499.2" font-size="13" class="ff-mono f-text" text-anchor="middle" font-weight="600">$98</text>
+<text x="574.3" y="554.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">14 Dec</text>
+<text x="574.3" y="573.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">$45 ours</text>
+<rect x="644.2" y="520.1" width="54.4" height="15.9" class="f-good"/>
+<rect x="644.2" y="514.8" width="54.4" height="5.3" class="f-warn"/>
+<text x="671.4" y="506.8" font-size="13" class="ff-mono f-text" text-anchor="middle" font-weight="600">$72</text>
+<text x="671.4" y="554.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">21 Dec</text>
+<text x="671.4" y="573.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">$18 ours</text>
+<line x1="40.0" y1="536.0" x2="720.0" y2="536.0" class="s-muted" stroke-width="1"/>
+</svg>

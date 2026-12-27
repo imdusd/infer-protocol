@@ -232,7 +232,7 @@ function toc(headings) {
 
 // ---------------------------------------------------------------- pages
 
-function socialTags(url, title, description, image, { type = "article", large = false } = {}) {
+function socialTags(url, title, description, image, { type = "article", large = false, alt = "imdUSD: a dollar stablecoin borrowed against staked IMD, priced by panels of AI agents and checked on chain." } = {}) {
   const e = escapeHtml;
   return (
     `<link rel="canonical" href="${e(url)}" />` +
@@ -243,11 +243,16 @@ function socialTags(url, title, description, image, { type = "article", large = 
     `<meta property="og:title" content="${e(title)}" />` +
     `<meta property="og:description" content="${e(description)}" />` +
     `<meta property="og:image" content="${e(image)}" />` +
+    `<meta property="og:image:type" content="image/png" />` +
+    `<meta property="og:image:width" content="1200" />` +
+    `<meta property="og:image:height" content="630" />` +
+    `<meta property="og:image:alt" content="${e(alt)}" />` +
     `<meta name="twitter:card" content="${large ? "summary_large_image" : "summary"}" />` +
     `<meta name="twitter:site" content="@imdusd" />` +
     `<meta name="twitter:title" content="${e(title)}" />` +
     `<meta name="twitter:description" content="${e(description)}" />` +
-    `<meta name="twitter:image" content="${e(image)}" />`
+    `<meta name="twitter:image" content="${e(image)}" />` +
+    `<meta name="twitter:image:alt" content="${e(alt)}" />`
   );
 }
 
@@ -307,6 +312,8 @@ export function renderBlog({ outDir, contentDir, site = BLOG_SITE }) {
     const contents = toc(headings);
     const card = existsSync(resolve(contentDir, `${p.slug}.png`));
     if (card) {
+      const png = readFileSync(resolve(contentDir, `${p.slug}.png`));
+      if (png.readUInt32BE(16) !== 1200 || png.readUInt32BE(20) !== 630) throw Error(`${p.slug}.png: a social card is 1200 x 630`);
       mkdirSync(resolve(outDir, p.slug), { recursive: true });
       copyFileSync(resolve(contentDir, `${p.slug}.png`), resolve(outDir, p.slug, "card.png"));
     }
@@ -337,10 +344,10 @@ export function renderBlog({ outDir, contentDir, site = BLOG_SITE }) {
       p.slug,
       `${p.meta.title} · imdUSD`,
       p.meta.description || p.meta.summary,
-      socialTags(`${site}/${p.slug}/`, p.meta.title, p.meta.description || p.meta.summary, image, { large: true }) +
+      socialTags(`${site}/${p.slug}/`, p.meta.title, p.meta.description || p.meta.summary, image, { large: true, ...(card ? { alt: p.meta.cardAlt || p.meta.title } : {}) }) +
         `<meta property="article:published_time" content="${p.meta.date}" />` +
         (p.meta.updated ? `<meta property="article:modified_time" content="${p.meta.updated}" />` : "") +
-        postLd({ url: `${site}/${p.slug}/`, title: p.meta.title, description: p.meta.description || p.meta.summary, date: p.meta.date, updated: p.meta.updated }),
+        postLd({ url: `${site}/${p.slug}/`, title: p.meta.title, description: p.meta.description || p.meta.summary, date: p.meta.date, updated: p.meta.updated, image }),
       body,
     );
   }

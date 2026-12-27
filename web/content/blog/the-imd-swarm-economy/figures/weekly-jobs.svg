@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 602" width="760" height="602">
+<rect x="0.5" y="0.5" width="759" height="601" rx="14" class="f-raised s-rule" stroke-width="1"/>
+<text x="24.0" y="36.0" font-size="11" class="ff-mono f-muted" text-anchor="start" letter-spacing="1.4">FIG. 03</text>
+<text x="94.0" y="36.0" font-size="18" class="ff-serif f-text" text-anchor="start" font-weight="600">The work drained away with the demand</text>
+<text x="24.0" y="58.0" font-size="12.5" class="ff-mono f-muted" text-anchor="start">Jobs created, by week starting. The last week covers six days.</text>
+<line x1="24.0" y1="72.0" x2="736.0" y2="72.0" class="s-rule" stroke-width="1"/>
+<rect x="24.0" y="83.0" width="13.0" height="13.0" class="f-good" rx="2"/>
+<text x="44.0" y="94.0" font-size="12.5" class="ff-mono f-text" text-anchor="start">Paid front ends</text>
+<rect x="184.0" y="83.0" width="13.0" height="13.0" class="f-muted" fill-opacity="0.7" rx="2"/>
+<text x="204.0" y="94.0" font-size="12.5" class="ff-mono f-text" text-anchor="start">Other oracle questions</text>
+<rect x="397.2" y="83.0" width="13.0" height="13.0" class="f-rule" rx="2"/>
+<text x="417.2" y="94.0" font-size="12.5" class="ff-mono f-text" text-anchor="start">Other jobs</text>
+<rect x="380.0" y="244.0" width="356.0" height="92.0" class="f-surface s-rule" rx="8" stroke-width="1"/>
+<rect x="30.6" y="296.7" width="37.6" height="13.3" class="f-good"/>
+<rect x="30.6" y="197.6" width="37.6" height="99.1" class="f-muted" fill-opacity="0.7"/>
+<rect x="30.6" y="191.6" width="37.6" height="6.0" class="f-rule"/>
+<text x="49.4" y="184.6" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">2,985</text>
+<text x="49.4" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">21</text>
+<text x="49.4" y="352.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle" font-weight="600">Sep</text>
+<rect x="81.5" y="288.7" width="37.6" height="21.3" class="f-good"/>
+<rect x="81.5" y="132.2" width="37.6" height="156.4" class="f-muted" fill-opacity="0.7"/>
+<rect x="81.5" y="130.0" width="37.6" height="2.2" class="f-rule"/>
+<text x="100.3" y="123.0" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">4,538</text>
+<text x="100.3" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">28</text>
+<rect x="132.3" y="200.3" width="37.6" height="109.7" class="f-good"/>
+<rect x="132.3" y="162.0" width="37.6" height="38.3" class="f-muted" fill-opacity="0.7"/>
+<rect x="132.3" y="158.5" width="37.6" height="3.6" class="f-rule"/>
+<text x="151.1" y="151.5" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">3,820</text>
+<text x="151.1" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">5</text>
+<text x="151.1" y="352.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle" font-weight="600">Oct</text>
+<rect x="183.2" y="262.5" width="37.6" height="47.5" class="f-good"/>
+<rect x="183.2" y="225.0" width="37.6" height="37.6" class="f-muted" fill-opacity="0.7"/>
+<rect x="183.2" y="208.0" width="37.6" height="16.9" class="f-rule"/>
+<text x="202.0" y="201.0" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">2,571</text>
+<text x="202.0" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">12</text>
+<rect x="234.0" y="291.6" width="37.6" height="18.4" class="f-good"/>
+<rect x="234.0" y="284.1" width="37.6" height="7.4" class="f-muted" fill-opacity="0.7"/>
+<rect x="234.0" y="274.3" width="37.6" height="9.8" class="f-rule"/>
+<text x="252.9" y="267.3" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">899</text>
+<text x="252.9" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">19</text>
+<rect x="284.9" y="296.4" width="37.6" height="13.6" class="f-good"/>
+<rect x="284.9" y="292.2" width="37.6" height="4.2" class="f-muted" fill-opacity="0.7"/>
+<rect x="284.9" y="287.5" width="37.6" height="4.7" class="f-rule"/>
+<text x="303.7" y="280.5" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">566</text>
+<text x="303.7" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">26</text>
+<rect x="335.8" y="297.2" width="37.6" height="12.8" class="f-good"/>
+<rect x="335.8" y="285.1" width="37.6" height="12.1" class="f-muted" fill-opacity="0.7"/>
+<rect x="335.8" y="281.6" width="37.6" height="3.5" class="f-rule"/>
+<text x="354.6" y="274.6" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">715</text>
+<text x="354.6" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">2</text>
+<text x="354.6" y="352.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle" font-weight="600">Nov</text>
+<rect x="386.6" y="303.6" width="37.6" height="6.4" class="f-good"/>
+<rect x="386.6" y="298.2" width="37.6" height="5.4" class="f-muted" fill-opacity="0.7"/>
+<rect x="386.6" y="295.8" width="37.6" height="2.4" class="f-rule"/>
+<text x="405.4" y="288.8" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">359</text>
+<text x="405.4" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">9</text>
+<rect x="437.5" y="307.8" width="37.6" height="2.2" class="f-good"/>
+<rect x="437.5" y="303.5" width="37.6" height="4.3" class="f-muted" fill-opacity="0.7"/>
+<rect x="437.5" y="302.0" width="37.6" height="1.5" class="f-rule"/>
+<text x="456.3" y="295.0" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">202</text>
+<text x="456.3" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">16</text>
+<rect x="488.3" y="306.0" width="37.6" height="4.0" class="f-good"/>
+<rect x="488.3" y="297.9" width="37.6" height="8.1" class="f-muted" fill-opacity="0.7"/>
+<rect x="488.3" y="291.5" width="37.6" height="6.4" class="f-rule"/>
+<text x="507.1" y="284.5" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">466</text>
+<text x="507.1" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">23</text>
+<rect x="539.2" y="304.8" width="37.6" height="5.2" class="f-good"/>
+<rect x="539.2" y="302.3" width="37.6" height="2.6" class="f-muted" fill-opacity="0.7"/>
+<rect x="539.2" y="300.2" width="37.6" height="2.1" class="f-rule"/>
+<text x="558.0" y="293.2" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">247</text>
+<text x="558.0" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">30</text>
+<rect x="590.0" y="307.9" width="37.6" height="2.1" class="f-good"/>
+<rect x="590.0" y="306.1" width="37.6" height="1.8" class="f-muted" fill-opacity="0.7"/>
+<rect x="590.0" y="305.2" width="37.6" height="1.0" class="f-rule"/>
+<text x="608.9" y="298.2" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">122</text>
+<text x="608.9" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">7</text>
+<text x="608.9" y="352.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle" font-weight="600">Dec</text>
+<rect x="640.9" y="307.1" width="37.6" height="2.9" class="f-good"/>
+<rect x="640.9" y="303.9" width="37.6" height="3.2" class="f-muted" fill-opacity="0.7"/>
+<rect x="640.9" y="302.5" width="37.6" height="1.3" class="f-rule"/>
+<text x="659.7" y="295.5" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">189</text>
+<text x="659.7" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">14</text>
+<rect x="691.8" y="306.0" width="37.6" height="4.0" class="f-good"/>
+<rect x="691.8" y="304.1" width="37.6" height="1.9" class="f-muted" fill-opacity="0.7"/>
+<rect x="691.8" y="301.9" width="37.6" height="2.3" class="f-rule"/>
+<text x="710.6" y="294.9" font-size="12" class="ff-mono f-text" text-anchor="middle" font-weight="600">205</text>
+<text x="710.6" y="328.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">21</text>
+<line x1="24.0" y1="310.0" x2="736.0" y2="310.0" class="s-muted" stroke-width="1"/>
+<rect x="24.0" y="372.0" width="712.0" height="214.0" class="f-surface s-rule" rx="8" stroke-width="1"/>
+<text x="40.0" y="396.0" font-size="13" class="ff-mono f-text" text-anchor="start" font-weight="600">The boxed weeks, enlarged</text>
+<rect x="61.4" y="499.8" width="54.4" height="36.2" class="f-good"/>
+<rect x="61.4" y="469.5" width="54.4" height="30.4" class="f-muted" fill-opacity="0.7"/>
+<rect x="61.4" y="455.9" width="54.4" height="13.6" class="f-rule"/>
+<text x="88.6" y="447.9" font-size="13" class="ff-mono f-text" text-anchor="middle" font-weight="600">359</text>
+<text x="88.6" y="554.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">9 Nov</text>
+<text x="88.6" y="573.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">162 paid</text>
+<rect x="158.5" y="523.5" width="54.4" height="12.5" class="f-good"/>
+<rect x="158.5" y="499.4" width="54.4" height="24.1" class="f-muted" fill-opacity="0.7"/>
+<rect x="158.5" y="490.9" width="54.4" height="8.5" class="f-rule"/>
+<text x="185.7" y="482.9" font-size="13" class="ff-mono f-text" text-anchor="middle" font-weight="600">202</text>
+<text x="185.7" y="554.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">16 Nov</text>
+<text x="185.7" y="573.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">56 paid</text>
+<rect x="255.7" y="513.5" width="54.4" height="22.5" class="f-good"/>
+<rect x="255.7" y="467.9" width="54.4" height="45.5" class="f-muted" fill-opacity="0.7"/>
+<rect x="255.7" y="432.0" width="54.4" height="35.9" class="f-rule"/>
+<text x="282.9" y="424.0" font-size="13" class="ff-mono f-text" text-anchor="middle" font-weight="600">466</text>
+<text x="282.9" y="554.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">23 Nov</text>
+<text x="282.9" y="573.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">101 paid</text>
+<rect x="352.8" y="507.0" width="54.4" height="29.0" class="f-good"/>
+<rect x="352.8" y="492.5" width="54.4" height="14.5" class="f-muted" fill-opacity="0.7"/>
+<rect x="352.8" y="480.9" width="54.4" height="11.6" class="f-rule"/>
+<text x="380.0" y="472.9" font-size="13" class="ff-mono f-text" text-anchor="middle" font-weight="600">247</text>
+<text x="380.0" y="554.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">30 Nov</text>
+<text x="380.0" y="573.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">130 paid</text>
+<rect x="449.9" y="524.2" width="54.4" height="11.8" class="f-good"/>
+<rect x="449.9" y="514.1" width="54.4" height="10.0" class="f-muted" fill-opacity="0.7"/>
+<rect x="449.9" y="508.8" width="54.4" height="5.4" class="f-rule"/>
+<text x="477.1" y="500.8" font-size="13" class="ff-mono f-text" text-anchor="middle" font-weight="600">122</text>
+<text x="477.1" y="554.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">7 Dec</text>
+<text x="477.1" y="573.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">53 paid</text>
+<rect x="547.1" y="519.5" width="54.4" height="16.5" class="f-good"/>
+<rect x="547.1" y="501.4" width="54.4" height="18.1" class="f-muted" fill-opacity="0.7"/>
+<rect x="547.1" y="493.8" width="54.4" height="7.6" class="f-rule"/>
+<text x="574.3" y="485.8" font-size="13" class="ff-mono f-text" text-anchor="middle" font-weight="600">189</text>
+<text x="574.3" y="554.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">14 Dec</text>
+<text x="574.3" y="573.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">74 paid</text>
+<rect x="644.2" y="513.7" width="54.4" height="22.3" class="f-good"/>
+<rect x="644.2" y="503.0" width="54.4" height="10.7" class="f-muted" fill-opacity="0.7"/>
+<rect x="644.2" y="490.2" width="54.4" height="12.7" class="f-rule"/>
+<text x="671.4" y="482.2" font-size="13" class="ff-mono f-text" text-anchor="middle" font-weight="600">205</text>
+<text x="671.4" y="554.0" font-size="12.5" class="ff-mono f-text" text-anchor="middle">21 Dec</text>
+<text x="671.4" y="573.0" font-size="12" class="ff-mono f-muted" text-anchor="middle">100 paid</text>
+<line x1="40.0" y1="536.0" x2="720.0" y2="536.0" class="s-muted" stroke-width="1"/>
+<line x1="331.4" y1="386.0" x2="331.4" y2="536.0" class="s-muted" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="339.4" y="396.0" font-size="12.5" class="ff-mono f-text" text-anchor="start">Last airdrop, 30 Nov</text>
+</svg>

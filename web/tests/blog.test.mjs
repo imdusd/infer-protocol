@@ -140,3 +140,27 @@ test("both sites link the blog from the shared footer and the docs pages' footer
   assert.match(footer, /Whitepaper ↗/);
   assert.match(readFileSync(resolve(content, "../../scripts/docs-pages.mjs"), "utf8"), /https:\/\/blog\.imdusd\.com\/">Blog</);
 });
+
+test("a post's own social card is published with its size and alt text; a card of another size is refused", () => {
+  const out = mkdtempSync(join(tmpdir(), "blog-"));
+  const dir = mkdtempSync(join(tmpdir(), "blog-content-"));
+  const blog = join(dir, "content", "blog");
+  mkdirSync(blog, { recursive: true });
+  mkdirSync(join(dir, "public"));
+  copyFileSync(new URL("../public/favicon.svg", import.meta.url), join(dir, "public", "favicon.svg"));
+  writeFileSync(join(blog, "carded.md"), `---\ntitle: "C"\ndate: 2026-12-27\nsummary: "S"\ncardAlt: "Alt & text"\n---\nText.\n`);
+  writeFileSync(join(blog, "plain.md"), `---\ntitle: "P"\ndate: 2026-12-26\nsummary: "S"\n---\nText.\n`);
+  writeFileSync(join(out, "index.html"), `<html><head><title>x</title><meta name="description" content="" /></head><body><!--BLOG-BODY--></body></html>`);
+  const png = (w, h) => { const b = Buffer.alloc(24); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20); return b; };
+  writeFileSync(join(blog, "carded.png"), png(1200, 630));
+  renderBlog({ outDir: out, contentDir: blog });
+  const html = readFileSync(join(out, "carded", "index.html"), "utf8");
+  assert.ok(html.includes(`<meta name="twitter:image" content="${BLOG_SITE}/carded/card.png" />`));
+  assert.ok(html.includes(`<meta name="twitter:image:alt" content="Alt &amp; text" />`));
+  assert.ok(html.includes(`<meta property="og:image:width" content="1200" />`));
+  assert.ok(readFileSync(join(out, "carded", "card.png")).length > 0);
+  assert.ok(readFileSync(join(out, "plain", "index.html"), "utf8").includes(`content="${BLOG_SITE}/share.png"`));
+  writeFileSync(join(out, "index.html"), `<html><head><title>x</title><meta name="description" content="" /></head><body><!--BLOG-BODY--></body></html>`);
+  writeFileSync(join(blog, "carded.png"), png(600, 600));
+  assert.throws(() => renderBlog({ outDir: out, contentDir: blog }), /1200 x 630/);
+});

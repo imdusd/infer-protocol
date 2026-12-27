@@ -106,7 +106,7 @@ export const docsLd = ({ url, title, description }) =>
   );
 
 /** A blog post. `date` and `updated` are YYYY-MM-DD or empty. */
-export const postLd = ({ url, title, description, date, updated }) =>
+export const postLd = ({ url, title, description, date, updated, image }) =>
   jsonLd(
     graph({
       "@type": "BlogPosting",
@@ -116,6 +116,7 @@ export const postLd = ({ url, title, description, date, updated }) =>
       inLanguage: "en",
       ...(date ? { datePublished: date } : {}),
       ...(updated ? { dateModified: updated } : {}),
+      ...(image ? { image } : {}),
       about: { "@id": IMDUSD_ID },
       author: organization,
       publisher: organization,
